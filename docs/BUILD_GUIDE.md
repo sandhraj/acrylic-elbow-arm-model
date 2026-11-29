@@ -249,10 +249,12 @@ The [`firmware/elbow_arm_wifi`](../firmware/elbow_arm_wifi) firmware is an alter
 
 Don't connect the external 5 V to the board's VV/VIN pin while USB is plugged in: that would push 5 V back into the computer. Use 115200 baud for any USB work; boards with clone FT232R USB chips are unreliable at higher speeds.
 
-**Wi-Fi login (setup).** On first start, or when the saved network can't be reached, the board makes a setup hotspot, **Servo-Setup-XXXX** (password `servo-setup`). Join it from a phone and a sign-in page opens; if it doesn't, go to `http://192.168.4.1`. Pick your home network (2.4 GHz only), type its password and tap **Connect**. The page then shows the board's new address. Write it down, switch the phone back to your home Wi-Fi and open that address.
+**Wi-Fi login (setup).** The board remembers up to 5 Wi-Fi networks. At power-up it joins the strongest saved one in range. On first start, or when no saved network is in range, it makes a setup hotspot, **Servo-Setup-XXXX** (password `servo-setup`). Join it from a phone and a sign-in page opens; if it doesn't, go to `http://192.168.4.1`. Pick your home network (2.4 GHz only), type its password and tap **Connect**. The page then shows the board's new address. Write it down, switch the phone to that same Wi-Fi network and open the address. A network is saved only once the board has connected to it, so a wrong password doesn't replace a good one.
 
-To run setup again later, either:
-- use **Change Wi-Fi network** on the admin page, or
+**At a new location** (school, a friend's house), the board finds none of its saved networks and opens the setup hotspot by itself after about 20 seconds; the slow blue blink shows it's ready. Do the setup once. Next time it joins that network automatically. Either way, the setup hotspot is only for setup: to use the admin page, your phone must be on **the same Wi-Fi network as the board**. Open the address the setup page showed. School Wi-Fi that needs a username or a login page won't work with the ESP8266. Use your phone's hotspot instead (2.4 GHz), and open the admin page on that same phone.
+
+To add another network while the board is already connected, either:
+- use **Add a Wi-Fi network** on the admin page (saved networks are kept), or
 - power up the board and hold its **FLASH** button while the blue LED blinks fast (the first 3 seconds).
 
 **Admin page** (`http://<board address>/`):
@@ -262,7 +264,7 @@ To run setup again later, either:
 - **Knob:** turning it always takes control back. **Back to knob** does the same.
 - **Status:** knob position, servo pulse, servo timing, Wi-Fi signal, address, uptime, free memory and firmware version.
 - **Calibration:** set the pulse for *straight* and *fully bent* in 10 µs steps. **Go** moves the real arm there so you can check it, then **Save calibration**. The tested values are 759 µs straight, 2092 µs bent and 126° of travel. They match `REST_DEG` = 25 and 130° travel in the Arduino sketch. Stop if the servo buzzes or strains: that end is past the arm's limit.
-- **Board:** restart, or change Wi-Fi network.
+- **Wi-Fi & board:** the saved networks with a **Forget** button each, **Add a Wi-Fi network**, and restart.
 
 **Updates over Wi-Fi.** `python3 ota.py push` compiles the code, uploads it with a checksum, restarts the board and checks it came back. If new code ever fails to start, the board falls back to a small recovery server that still accepts updates, so USB isn't needed again. See the firmware [README](../firmware/elbow_arm_wifi/README.md) for details.
 

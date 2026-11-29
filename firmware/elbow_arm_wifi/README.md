@@ -38,17 +38,24 @@ These limits were set by hand on the real arm. They agree with the Arduino sketc
 - **Presets and demo:** **Straight**, **Half**, **Bent** and **Start biceps curls**. The curls use the same timing as the Arduino sketch: 1.4 s eased curls with 0.6 s and 0.8 s rests.
 - **The knob always wins:** turning it takes control back from the page. **Back to knob** does the same.
 - **Status panel:** knob position, servo pulse, servo timing, WiFi signal, uptime, free memory and firmware version.
-- **Board section:** restart the board, or **Change WiFi network** to make it forget the network and start the setup hotspot.
+- **WiFi & board section:** the saved networks (up to 5) with a **Forget** button each, **Add a WiFi network** (opens the setup hotspot and keeps the saved networks), and restart.
 
 ## WiFi setup
 
-With no saved network, or if the saved one can't be reached, the board starts a hotspot:
+The board remembers up to **5 networks**, newest first; adding a sixth drops the oldest. At power-up it scans and joins the strongest saved network in range, trying the next one if that fails. With none saved or none in range, it starts a hotspot:
 
 - **Network:** `Servo-Setup-XXXX`
 - **Password:** `servo-setup`
 - **Page:** `http://192.168.4.1/`
 
-Your phone shows a sign-in page where you pick your network and type its password. If the saved network is just temporarily down, the board retries it every 5 minutes, and the knob keeps working the whole time.
+Your phone shows a sign-in page where you pick your network and type its password. The network is saved only after the board has really connected, and the page then shows the board's address on that network.
+
+- **At a new location,** this happens by itself. After setting up once, the board joins that network automatically next time.
+- **If no saved network is in range** (or one is just temporarily down), the board retries every 5 minutes while the hotspot sits unused. The knob keeps working the whole time.
+- **To use the admin page,** your phone must be on the **same WiFi network as the board**. The setup hotspot is only for setup.
+- **Networks that need a username or a login page** (common at schools) can't be used. Use a phone hotspot (2.4 GHz) instead.
+
+`wifi.json` on the board keeps the newest network in its old top-level `ssid`/`pw` fields as well as the `nets` list, so the permanent `recovery.py` can still connect.
 
 To open setup by hand, power the board on and **hold FLASH while the blue LED blinks fast** (the first 3 seconds). Don't hold FLASH while plugging the board in: that enters the chip's bootloader instead.
 
@@ -75,7 +82,7 @@ python3 ota.py push www/index.html       # or just the files you changed
 3. Restarts the board and waits for it to come back.
 4. Tells you if the app failed to start.
 
-**Other commands:** `ls`, `get FILE`, `rm FILE`, `reboot`, `crashlog`, `wifi-forget`.
+**Other commands:** `ls`, `get FILE`, `rm FILE`, `reboot`, `crashlog`, `wifi-forget` (forgets all saved networks).
 
 Update commands need the token in `.ota_token`. It's created on first install and is **not** committed, and neither is `board_host.txt`.
 

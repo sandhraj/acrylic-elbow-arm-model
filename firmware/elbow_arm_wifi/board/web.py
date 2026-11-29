@@ -63,7 +63,7 @@ def _state():
         rssi = sta.status('rssi')
     except Exception:
         rssi = None
-    s.update(pmin=app.cfg['pmin'], pmax=app.cfg['pmax'], range=app.cfg['range'], ip=sta.ifconfig()[0], rssi=rssi,
+    s.update(wifi=wifimgr.current(), pmin=app.cfg['pmin'], pmax=app.cfg['pmax'], range=app.cfg['range'], ip=sta.ifconfig()[0], rssi=rssi,
              up=time.ticks_diff(time.ticks_ms(), _t0) // 1000, heap=gc.mem_free(), ver=VER)
     app.S['lag'] = 0
     return s
@@ -173,8 +173,17 @@ async def _handle(r, w):
         elif path == '/api/reboot' and method == 'POST':
             await _send(w, 200, {'ok': True})
             asyncio.create_task(_reboot_soon())
+        elif path == '/api/wifi':
+            await _send(w, 200, {'saved': wifimgr.saved(), 'current': wifimgr.current(),
+                                 'max': wifimgr.MAX_NETS})
+        elif path == '/api/wifi-forget' and method == 'POST':
+            wifimgr.forget(q.get('ssid', ''))
+            await _send(w, 200, {'saved': wifimgr.saved(), 'current': wifimgr.current(),
+                                 'max': wifimgr.MAX_NETS})
         elif path == '/api/wifi-setup' and method == 'POST':
-            wifimgr.forget()
+            # open the setup hotspot after a restart, keeping the saved networks
+            with open('setup.flag', 'w') as f:
+                f.write('1')
             await _send(w, 200, {'ok': True})
             asyncio.create_task(_reboot_soon())
         elif path.startswith('/ota/'):
@@ -253,9 +262,18 @@ def _setup_button():
 
 def run():
     app.tick()
+    asked = False
+    try:
+        os.remove('setup.flag')          # "Add a WiFi network" on the admin page
+        asked = True
+    except OSError:
+        pass
     if _setup_button():
         print('setup button pressed')
-        wifimgr.portal(app.tick)
+        asked = True
+    if asked:
+        # back to the saved networks after 5 idle minutes, if there are any
+        wifimgr.portal(app.tick, timeout=300 if wifimgr.load() else None)
     ip = wifimgr.connect(20, app.tick)
     if not ip:
         # No saved WiFi -> wait in setup forever. Saved but unreachable -> retry every 5 min.

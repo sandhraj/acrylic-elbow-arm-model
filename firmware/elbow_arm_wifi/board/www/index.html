@@ -27,7 +27,8 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
 .cal{display:grid;grid-template-columns:5.5em auto 1fr auto auto;gap:6px;align-items:center;margin-top:10px;font-size:.9rem}
 .cal input{width:100%;padding:9px 6px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);text-align:center}
 .cal button{padding:9px 10px}
-.note{color:var(--warn);font-size:.82rem}.err{color:var(--warn);font-size:.85rem}
+.note{color:var(--warn);font-size:.82rem}
+.nets{list-style:none;padding:0;margin:8px 0}.nets li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}.nets li span{flex:1;overflow-wrap:anywhere}.nets li em{font-style:normal;font-size:.75rem;color:var(--mut)}.nets li button{padding:6px 10px;font-size:.85rem}.err{color:var(--warn);font-size:.85rem}
 </style></head><body><main>
 <h1>Elbow arm <span id="mode" class="chip">&hellip;</span></h1>
 
@@ -74,6 +75,7 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
  <dt>Servo pulse</dt><dd id="pul">&ndash;</dd>
  <dt>Calibration</dt><dd id="lim">&ndash;</dd>
  <dt>Servo timing</dt><dd id="lag">&ndash;</dd>
+ <dt>WiFi network</dt><dd id="wnet">&ndash;</dd>
  <dt>WiFi signal</dt><dd id="rssi">&ndash;</dd>
  <dt>Address</dt><dd id="ip">&ndash;</dd>
  <dt>Uptime</dt><dd id="up">&ndash;</dd>
@@ -93,9 +95,11 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
 <p class="err" id="cerr"></p>
 </details></div>
 
-<div class="card"><details><summary>Board</summary>
-<div class="row"><button id="reboot">Restart board</button><button id="wifi" class="danger">Change WiFi network</button></div>
-<p class="sub" style="text-align:left">Change WiFi: the board forgets this network and starts the <b>Servo-Setup</b> hotspot (password <b>servo-setup</b>) so you can pick a new one from your phone.</p>
+<div class="card"><details id="netbox"><summary>WiFi &amp; board</summary>
+<p class="sub" style="text-align:left">Saved WiFi networks (up to 5, newest first). At power-up the board joins the strongest one in range. If none is in range, it starts its setup hotspot by itself.</p>
+<ul id="nets" class="nets"></ul>
+<div class="row"><button id="wifi">Add a WiFi network</button><button id="reboot">Restart board</button></div>
+<p class="sub" style="text-align:left"><b>Add a WiFi network</b> restarts the board into its setup hotspot, <b>Servo-Setup-&hellip;</b> (password <b>servo-setup</b>). Join it from your phone and pick the new network. Saved networks are kept; the oldest is dropped when a sixth is added.</p>
 </details></div>
 </main>
 <script>
@@ -136,7 +140,7 @@ function render(s){st=s;const R=s.range;drawRange(R);
  $('pul').textContent=s.pulse+' µs';$('lim').textContent=`${s.pmin}–${s.pmax} µs · ${s.range}°`;
  $('lag').textContent=s.lag<=30?'smooth ('+s.lag+' ms)':'delayed ('+s.lag+' ms)';
  $('rssi').textContent=s.rssi==null?'–':s.rssi+' dBm'+(s.rssi>-60?' (good)':s.rssi>-75?' (ok)':' (weak)');
- $('ip').textContent=s.ip;const u=s.up;$('up').textContent=Math.floor(u/3600)+'h '+Math.floor(u%3600/60)+'m';
+ $('wnet').textContent=s.wifi||'–';$('ip').textContent=s.ip;const u=s.up;$('up').textContent=Math.floor(u/3600)+'h '+Math.floor(u%3600/60)+'m';
  $('heap').textContent=(s.heap/1024).toFixed(1)+' KB';$('ver').textContent=s.ver;
  $('err').textContent=s.err?'App error: '+s.err:'';
  if(!calInit){calInit=true;$('cpmin').value=s.pmin;$('cpmax').value=s.pmax;$('crange').value=s.range}}
@@ -164,7 +168,15 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>jog(b.dataset.go
 $('csave').onclick=async()=>{try{render(await api(`/api/cal?pmin=${+$('cpmin').value}&pmax=${+$('cpmax').value}&range=${+$('crange').value}`));$('cerr').textContent='Saved.'}catch(e){$('cerr').textContent='Not saved: '+e}};
 $('ccancel').onclick=async()=>{if(st){$('cpmin').value=st.pmin;$('cpmax').value=st.pmax;$('crange').value=st.range}try{render(await api('/api/mode?m=pot'))}catch(e){}$('cerr').textContent=''};
 $('reboot').onclick=async()=>{if(confirm('Restart the board? The arm stops for about 10 seconds.')){try{await api('/api/reboot',1)}catch(e){}offline()}};
-$('wifi').onclick=async()=>{if(confirm('Forget this WiFi network and start the setup hotspot? You will need to set WiFi up again from your phone.')){try{await api('/api/wifi-setup',1)}catch(e){}offline()}};
+$('wifi').onclick=async()=>{if(confirm('Restart into the setup hotspot to add a WiFi network? The arm page will be offline until setup is done (or for 5 minutes).')){try{await api('/api/wifi-setup',1)}catch(e){}offline()}};
+function showNets(r){const ul=$('nets');ul.innerHTML='';
+ if(!r.saved.length){const li=document.createElement('li');li.textContent='No saved networks';ul.appendChild(li)}
+ r.saved.forEach(n=>{const li=document.createElement('li'),sp=document.createElement('span'),b=document.createElement('button');
+  sp.textContent=n;if(n===r.current){const em=document.createElement('em');em.textContent=' connected';sp.appendChild(em)}
+  b.textContent='Forget';b.onclick=async()=>{if(!confirm('Forget "'+n+'"?'+(n===r.current?' The board stays connected until it restarts.':'')))return;
+   try{showNets(await api('/api/wifi-forget?ssid='+encodeURIComponent(n),1))}catch(e){offline()}};
+  li.append(sp,b);ul.appendChild(li)})}
+$('netbox').addEventListener('toggle',async()=>{if($('netbox').open){try{showNets(await api('/api/wifi'))}catch(e){offline()}}});
 async function poll(){if(!document.hidden&&!busy){try{render(await api('/api/state'))}catch(e){offline()}}setTimeout(poll,drag?250:400)}
 poll();
 </script></body></html>

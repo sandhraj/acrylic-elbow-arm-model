@@ -15,20 +15,44 @@ AP_PW = 'servo-setup'
 AP_IP = '192.168.4.1'
 
 
+MAX_NETS = 5
+
+
 def load():
+    """Saved networks, most recently used first: [{'ssid':..., 'pw':...}, ...]."""
     try:
         with open(CFG) as f:
-            return json.load(f)
+            c = json.load(f)
     except Exception:
-        return None
+        return []
+    nets = c.get('nets')
+    if nets is None and c.get('ssid'):          # old single-network format
+        nets = [{'ssid': c['ssid'], 'pw': c.get('pw', '')}]
+    return nets or []
 
 
-def save(ssid, pw):
+def _write(nets):
+    if not nets:
+        forget()
+        return
+    # top-level ssid/pw = most recent network, kept for recovery.py (permanent, reads the old format)
     with open(CFG, 'w') as f:
-        json.dump({'ssid': ssid, 'pw': pw}, f)
+        json.dump({'ssid': nets[0]['ssid'], 'pw': nets[0]['pw'], 'nets': nets[:MAX_NETS]}, f)
 
 
-def forget():
+def remember(ssid, pw):
+    """Put a network first in the list (adding it if new); keeps the newest MAX_NETS."""
+    nets = load()
+    if nets and nets[0]['ssid'] == ssid and nets[0]['pw'] == pw:
+        return                                   # already first: don't rewrite flash
+    _write([{'ssid': ssid, 'pw': pw}] + [n for n in nets if n['ssid'] != ssid])
+
+
+def forget(ssid=None):
+    """Forget one network, or all of them when ssid is None."""
+    if ssid is not None:
+        _write([n for n in load() if n['ssid'] != ssid])
+        return
     import os
     try:
         os.remove(CFG)
@@ -36,10 +60,22 @@ def forget():
         pass
 
 
-def connect(timeout=20, tick=None):
-    """Connect using wifi.json. Returns IP string or None."""
-    c = load()
-    if not c:
+def saved():
+    return [n['ssid'] for n in load()]
+
+
+def current():
+    sta = network.WLAN(network.STA_IF)
+    try:
+        return sta.config('essid') if sta.isconnected() else None
+    except Exception:
+        return None
+
+
+def connect(timeout=15, tick=None):
+    """Join the strongest saved network in range. Returns IP string or None."""
+    nets = load()
+    if not nets:
         return None
     network.WLAN(network.AP_IF).active(False)
     sta = network.WLAN(network.STA_IF)
@@ -48,14 +84,33 @@ def connect(timeout=20, tick=None):
         network.hostname('elbowarm')
     except Exception:
         pass
-    if not sta.isconnected():
-        sta.connect(c['ssid'], c['pw'])
-    t = time.ticks_ms()
-    while not sta.isconnected() and time.ticks_diff(time.ticks_ms(), t) < timeout * 1000:
-        if tick:
-            tick()
-        time.sleep_ms(20)
-    return sta.ifconfig()[0] if sta.isconnected() else None
+    seen = {}
+    try:
+        for n in sta.scan():
+            try:
+                s = n[0].decode()
+            except Exception:
+                continue
+            seen[s] = max(seen.get(s, -999), n[3])
+    except Exception:
+        pass
+    order = sorted([n for n in nets if n['ssid'] in seen], key=lambda n: -seen[n['ssid']])
+    if not order:
+        order = nets[:1]                        # none seen (maybe a hidden network): try the newest
+    print('WIFI saved %d, in range: %s' % (len(nets), [n['ssid'] for n in order]))
+    for n in order:
+        sta.disconnect()
+        sta.connect(n['ssid'], n['pw'])
+        t = time.ticks_ms()
+        while not sta.isconnected() and time.ticks_diff(time.ticks_ms(), t) < timeout * 1000:
+            if tick:
+                tick()
+            time.sleep_ms(20)
+        if sta.isconnected():
+            remember(n['ssid'], n['pw'])
+            return sta.ifconfig()[0]
+    sta.disconnect()
+    return None
 
 
 # ---------------------------------------------------------------- portal
@@ -119,6 +174,7 @@ _CSS = ('<meta name=viewport content="width=device-width,initial-scale=1">'
 
 
 def _page_form(nets):
+    known = saved()
     rows = ''
     for i, (s, r) in enumerate(nets[:15]):
         bars = 'good' if r > -60 else ('ok' if r > -75 else 'weak')
@@ -132,7 +188,9 @@ def _page_form(nets):
             '<div class=c><b>Password</b><input type=password name=pw placeholder="WiFi password">'
             '<button>Connect</button></div></form>'
             '<p><a href="/?rescan=1">Scan again</a></p>'
-            '<small>2.4&nbsp;GHz networks only.</small></body></html>')
+            '<small>2.4&nbsp;GHz networks only. The board remembers up to 5 networks'
+            + (' (saved: ' + ', '.join(_esc(k) for k in known) + ')' if known else '') +
+            '.</small></body></html>')
 
 
 def _page_status():
@@ -236,6 +294,7 @@ def portal(tick=None, timeout=None):
     led = machine.Pin(2, machine.Pin.OUT)
     st = {'status': 'idle', 'ip': None}
     seen = set()
+    pending = None
     t0 = time.ticks_ms()
     t_conn = t_ok = 0
     blink = 0
@@ -273,8 +332,8 @@ def portal(tick=None, timeout=None):
                         f = _form(body)
                         ssid = f.get('ssid') or f.get('other', '').strip()
                         if ssid:
-                            save(ssid, f.get('pw', ''))
-                            sta.connect(ssid, f.get('pw', ''))
+                            pending = (ssid, f.get('pw', ''))
+                            sta.connect(*pending)
                             st['status'] = 'connecting'
                             t_conn = time.ticks_ms()
                             print('PORTAL connecting to', ssid)
@@ -301,6 +360,7 @@ def portal(tick=None, timeout=None):
             led.value(not led.value())
         if st['status'] == 'connecting':
             if sta.isconnected():
+                remember(*pending)              # saved only once it has really connected
                 st['status'] = 'ok'
                 st['ip'] = sta.ifconfig()[0]
                 t_ok = now
@@ -308,7 +368,6 @@ def portal(tick=None, timeout=None):
             elif time.ticks_diff(now, t_conn) > 25000:
                 st['status'] = 'fail'
                 sta.disconnect()
-                forget()
                 print('PORTAL connect failed')
         elif st['status'] == 'fail' and time.ticks_diff(now, t_conn) > 60000:
             st['status'] = 'idle'
