@@ -326,8 +326,9 @@ for i, t_ in enumerate(["Servo: signal → D5 (GPIO14), + → VIN (5 V), − →
     w.text(5, 152 - i * 7, ("• " if not t_.startswith("    ") else "  ") + t_.strip(), fontsize=8)
 figs.append(("DWG-04_wiring", fig))
 
-# ================================================================ DWG-05 Wiring, Wi-Fi admin version
-fig, ax = sheet("Wiring diagram (Wi-Fi admin version)", "DWG-05", scale="NTS",
+# ================================================================ DWG-06 Wiring, Wi-Fi admin version
+# (DWG-05 is the fastener-location sheet, drawings/DWG-05_fastener_locations.pdf, made separately)
+fig, ax = sheet("Wiring diagram (Wi-Fi admin version)", "DWG-06", scale="NTS",
                 note="For firmware/elbow_arm_wifi. The servo has its own 5 V supply; join all the grounds. The knob must use 3V3. Don't feed 5 V into VV/VIN while USB is plugged in.")
 w = sub(fig, [0.04, 0.12, 0.92, 0.84], (0, 280), (0, 170))
 box_(100, 40, 60, 100, "ESP8266 board", "#e8f1f8")
@@ -370,7 +371,7 @@ for i, t_ in enumerate(["Servo signal → D2 (GPIO4) via 220 Ω",
                         "Firmware: firmware/elbow_arm_wifi",
                         "Wi-Fi setup: Servo-Setup-XXXX hotspot"]):
     w.text(5, 152 - i * 7, "• " + t_, fontsize=7.8)
-figs.append(("DWG-05_wiring_wifi", fig))
+figs.append(("DWG-06_wiring_wifi", fig))
 
 with PdfPages("out/engineering_drawings.pdf") as pdf:
     for name, f in figs:

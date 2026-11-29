@@ -4,7 +4,7 @@ An alternative to the Arduino sketch in [`../elbow_arm_esp8266`](../elbow_arm_es
 
 ## Wiring (this build)
 
-This build is wired as in [DWG-05](../../drawings/DWG-05_wiring_wifi.png), which differs from DWG-04 and the Arduino sketch:
+This build is wired as in [DWG-06](../../drawings/DWG-06_wiring_wifi.png), which differs from DWG-04 and the Arduino sketch:
 
 | From | To | Notes |
 |---|---|---|

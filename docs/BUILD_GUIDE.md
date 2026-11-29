@@ -45,6 +45,8 @@ What it teaches:
 
 ## 3. Components and parts list
 
+A shopping list with spare quantities to buy is in [`drawings/BOM.md`](../drawings/BOM.md).
+
 **Laser-cut acrylic (3 mm, one 171 × 285 mm piece)**
 
 | # | Part | Qty | Size (mm) | Job |
@@ -80,7 +82,7 @@ What it teaches:
 | Jumper wires (Dupont) | ~10 | Female-to-female for the board's header pins |
 | USB power bank | 1 | Better than a laptop port |
 | **Wi-Fi admin version only:** 220 Ω resistor | 1 | In series with the servo signal wire, to protect the pin |
-| **Wi-Fi admin version only:** 5 V supply, 2 A or more | 1 | Powers the servo separately (DWG-05); its GND joins the board's GND |
+| **Wi-Fi admin version only:** 5 V supply, 2 A or more | 1 | Powers the servo separately (DWG-06); its GND joins the board's GND |
 
 **Consumables**
 
@@ -97,7 +99,7 @@ What it teaches:
 
 ## 4. Engineering drawings
 
-Five A4 drawing sheets, plus the cut layout. All dimensions are in millimetres. The DXF and SVG files are the master for cutting; these sheets are for checking parts and understanding the design. The full set is also in [`engineering_drawings.pdf`](../drawings/engineering_drawings.pdf).
+Six A4 drawing sheets, plus the cut layout. All dimensions are in millimetres. The DXF and SVG files are the master for cutting; these sheets are for checking parts and understanding the design. DWG-01 to DWG-04 and DWG-06 are also in [`engineering_drawings.pdf`](../drawings/engineering_drawings.pdf). DWG-05 has its own PDF, [`DWG-05_fastener_locations.pdf`](../drawings/DWG-05_fastener_locations.pdf).
 
 | Sheet | Title | Scale | What it shows |
 | --- | --- | --- | --- |
@@ -105,7 +107,8 @@ Five A4 drawing sheets, plus the cut layout. All dimensions are in millimetres. 
 | DWG-02 | Arm parts | 1:1 on A4 | Upper arm, forearm, hand and spacer, with hole tables. Includes a 50 mm scale-check bar |
 | DWG-03 | Frame parts | about 1:1.25 | Backboard, base and gusset, with hole and slot tables |
 | DWG-04 | Wiring diagram | not to scale | ESP8266, servo, knob, button and capacitor connections (Arduino sketch) |
-| DWG-05 | Wiring diagram, Wi-Fi admin version | not to scale | Servo on D2 through 220 Ω, separate 5 V servo supply, knob (firmware/elbow_arm_wifi) |
+| DWG-05 | Fastener locations | not to scale | Where every screw, nut and washer goes: front view, base from above, elbow section, key |
+| DWG-06 | Wiring diagram, Wi-Fi admin version | not to scale | Servo on D2 through 220 Ω, separate 5 V servo supply, knob (firmware/elbow_arm_wifi) |
 
 **How to read the hole tables.** Each hole or slot has a red letter on the drawing. The table gives its X and Y position from the part's datum (marked on each sheet: usually the main pivot hole), its size and what it is for. Rectangles are listed as width × height.
 
@@ -132,9 +135,13 @@ Five A4 drawing sheets, plus the cut layout. All dimensions are in millimetres. 
 
 ![DWG-04 Wiring diagram](../drawings/DWG-04_wiring.png)
 
-**DWG-05 Wiring diagram (Wi-Fi admin version):**
+**DWG-05 Fastener locations:** where every screw goes, with an elbow close-up.
 
-![DWG-05 Wiring diagram, Wi-Fi admin version](../drawings/DWG-05_wiring_wifi.png)
+![DWG-05 Fastener locations](../drawings/DWG-05_fastener_locations.png)
+
+**DWG-06 Wiring diagram (Wi-Fi admin version):**
+
+![DWG-06 Wiring diagram, Wi-Fi admin version](../drawings/DWG-06_wiring_wifi.png)
 
 **Cut layout:** all eight parts nested on one 171 × 285 mm piece, at least 3 mm apart.
 
@@ -158,7 +165,7 @@ The exploded diagram shows where every part goes. Its two section drawings show 
 5. **Attach the hand.** Bolt it to the front of the forearm's wrist end with 2 × M3 × 10 and nylock nuts. Take the top bolt out later if you want to show the wrist as a second hinge.
 6. **Make the elbow.** Push the M3 × 20 from behind through the upper arm, spacer, forearm and elbow horn hub. Add the washer and nylock nut. Tighten until the forearm swings freely without wobbling.
 7. **Mount the arm.** Lay the upper arm flat on the front of the backboard. The top of the servo pokes into the upper arm's window and the elbow bolt head drops into the Ø 7 hole. Fix it with 2 × M3 × 12 bolts from the front, nuts on the back.
-8. **Wire and program.** For the Arduino sketch, wire the ESP8266 as in DWG-04, mount the knob and button in the base and upload the sketch (section 6). For the Wi-Fi admin version, wire as in DWG-05 instead (no button) and install the firmware (section 6). On power-up the servo goes to its REST position.
+8. **Wire and program.** For the Arduino sketch, wire the ESP8266 as in DWG-04, mount the knob and button in the base and upload the sketch (section 6). For the Wi-Fi admin version, wire as in DWG-06 instead (no button) and install the firmware (section 6). On power-up the servo goes to its REST position.
 9. **Fit the shoulder horn.** With the servo powered at REST and the arm hanging straight, press the metal horn onto the spline parallel to the elbow horn: front end pointing down and forward, about 25° off vertical. Fix it with the horn screw. If the spline teeth stop it lining up exactly, adjust `REST_DEG` in the sketch a few degrees until the two horns are exactly parallel.
 10. **Tie the muscles.** Keep the servo powered at REST and the arm hanging straight.
     - **Biceps:** front tip of the shoulder horn to the front tip of the elbow horn.
@@ -174,7 +181,7 @@ The exploded diagram shows where every part goes. Its two section drawings show 
 There are two firmware options. They need different wiring:
 
 - **Arduino sketch** (below, DWG-04): knob, demo button, and its own phone hotspot.
-- **Wi-Fi admin version** ([further down](#wi-fi-admin-version-micropython), DWG-05): joins your home Wi-Fi, gives an admin page with a draggable arm, and updates over Wi-Fi.
+- **Wi-Fi admin version** ([further down](#wi-fi-admin-version-micropython), DWG-06): joins your home Wi-Fi, gives an admin page with a draggable arm, and updates over Wi-Fi.
 
 **Wiring for the Arduino sketch** (see DWG-04)
 
@@ -219,7 +226,7 @@ Power the board from a USB power bank. Laptop ports often can't supply the servo
 
 The [`firmware/elbow_arm_wifi`](../firmware/elbow_arm_wifi) firmware is an alternative to the Arduino sketch. The board joins your home Wi-Fi and serves an admin page. The page draws the arm live: backboard, servo, both horns, and the biceps and triceps cords. You drag the forearm on screen and the real arm follows. After a one-time USB install, every update goes over Wi-Fi.
 
-**Wiring for this version** (see DWG-05; it differs from DWG-04):
+**Wiring for this version** (see DWG-06; it differs from DWG-04):
 
 | From | To | Notes |
 | --- | --- | --- |
@@ -310,7 +317,9 @@ To run setup again later, either:
 | File | What it is |
 | --- | --- |
 | [`cad/arm_model_cut_3mm_acrylic.dxf`](../cad/arm_model_cut_3mm_acrylic.dxf) / [`.svg`](../cad/arm_model_cut_3mm_acrylic.svg) | Laser cut files, 1:1 mm, cut lines only, all parts nested on 171 × 285 mm |
-| [`drawings/engineering_drawings.pdf`](../drawings/engineering_drawings.pdf) | DWG-01 to DWG-05 as one A4 PDF |
+| [`drawings/engineering_drawings.pdf`](../drawings/engineering_drawings.pdf) | DWG-01 to DWG-04 and DWG-06 as one A4 PDF |
+| [`drawings/DWG-05_fastener_locations.pdf`](../drawings/DWG-05_fastener_locations.pdf) / [`.png`](../drawings/DWG-05_fastener_locations.png) | Fastener locations |
+| [`drawings/BOM.md`](../drawings/BOM.md) | Parts list with spare quantities to buy |
 | [`drawings/assembly_diagram.png`](../drawings/assembly_diagram.png) / `.pdf` | Exploded view, parts list and layer sections |
 | [`firmware/elbow_arm_esp8266/elbow_arm_esp8266.ino`](../firmware/elbow_arm_esp8266/elbow_arm_esp8266.ino) | ESP8266 sketch: knob, demo button and phone control |
 | [`firmware/elbow_arm_wifi/`](../firmware/elbow_arm_wifi) | MicroPython Wi-Fi version: admin page with a draggable arm, Wi-Fi setup from a phone, updates over Wi-Fi |

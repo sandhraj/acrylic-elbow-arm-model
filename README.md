@@ -23,7 +23,7 @@ A horn on the servo at the shoulder and a second horn bolted to the forearm at t
 
 The ESP8266 reads a knob and moves the arm to match. A button starts slow "biceps curls". The board also makes its own Wi-Fi hotspot, so a phone can drive the arm with a slider.
 
-There is also a **Wi-Fi admin version** ([`firmware/elbow_arm_wifi`](firmware/elbow_arm_wifi), MicroPython). The board joins your home Wi-Fi, and an admin page shows the arm and its muscles live: drag the forearm on screen and the real arm follows. You set up its Wi-Fi from a phone, and all later updates go over Wi-Fi. It uses slightly different wiring ([DWG-05](drawings/DWG-05_wiring_wifi.png)).
+There is also a **Wi-Fi admin version** ([`firmware/elbow_arm_wifi`](firmware/elbow_arm_wifi), MicroPython). The board joins your home Wi-Fi, and an admin page shows the arm and its muscles live: drag the forearm on screen and the real arm follows. You set up its Wi-Fi from a phone, and all later updates go over Wi-Fi. It uses slightly different wiring ([DWG-06](drawings/DWG-06_wiring_wifi.png)).
 
 ## Specifications
 
@@ -42,7 +42,7 @@ There is also a **Wi-Fi admin version** ([`firmware/elbow_arm_wifi`](firmware/el
 | Folder | Contents |
 |---|---|
 | [`cad/`](cad) | Laser cut files (`.dxf`, `.svg`), 1:1 mm, all parts nested on 171 × 285 mm |
-| [`drawings/`](drawings) | Engineering drawings DWG-01 to DWG-05 (PNG + one PDF) and the exploded assembly diagram |
+| [`drawings/`](drawings) | Engineering drawings DWG-01 to DWG-06 (PNG + PDF), including DWG-05 fastener locations; the exploded assembly diagram; the [parts list (BOM)](drawings/BOM.md) |
 | [`firmware/`](firmware/elbow_arm_esp8266) | ESP8266 sketch: knob control, demo mode, phone control over Wi-Fi |
 | [`firmware/elbow_arm_wifi/`](firmware/elbow_arm_wifi) | MicroPython alternative: joins your home Wi-Fi, admin page where you drag the arm on screen, updates over Wi-Fi |
 | [`docs/BUILD_GUIDE.md`](docs/BUILD_GUIDE.md) | Full guide: parts list, assembly, wiring, calibration, tips, troubleshooting |
@@ -52,11 +52,11 @@ There is also a **Wi-Fi admin version** ([`firmware/elbow_arm_wifi`](firmware/el
 ## Quick start
 
 1. Laser cut [`cad/arm_model_cut_3mm_acrylic.dxf`](cad/arm_model_cut_3mm_acrylic.dxf) from 3 mm acrylic.
-2. Get the parts in the [parts list](docs/BUILD_GUIDE.md#3-components-and-parts-list).
-3. Assemble following [section 5 of the guide](docs/BUILD_GUIDE.md#5-assembly) and the [assembly diagram](drawings/assembly_diagram.png).
+2. Get the parts in the [parts list (BOM)](drawings/BOM.md), which includes spare quantities to buy. More detail is in [the guide](docs/BUILD_GUIDE.md#3-components-and-parts-list).
+3. Assemble following [section 5 of the guide](docs/BUILD_GUIDE.md#5-assembly), the [assembly diagram](drawings/assembly_diagram.png) and [DWG-05](drawings/DWG-05_fastener_locations.png), which shows where every screw goes.
 4. Pick a firmware and wire to match:
    - **Arduino sketch:** wire as in [DWG-04](drawings/DWG-04_wiring.png) and upload [`elbow_arm_esp8266.ino`](firmware/elbow_arm_esp8266/elbow_arm_esp8266.ino).
-   - **Wi-Fi admin version:** wire as in [DWG-05](drawings/DWG-05_wiring_wifi.png) and follow [`firmware/elbow_arm_wifi`](firmware/elbow_arm_wifi/README.md).
+   - **Wi-Fi admin version:** wire as in [DWG-06](drawings/DWG-06_wiring_wifi.png) and follow [`firmware/elbow_arm_wifi`](firmware/elbow_arm_wifi/README.md).
 5. Calibrate so the two horns are parallel with the arm straight, then tie the cords. In the sketch, adjust `REST_DEG`. In the Wi-Fi version, use **Calibration** on the admin page.
 
 ![Build steps](images/ill_build_steps.png)
@@ -74,7 +74,7 @@ python3 nest.py        # optional: re-nest the parts (a few minutes); writes out
 python3 make_arm.py    # cut files -> out/arm_model_cut_3mm_acrylic.dxf / .svg
 python3 render.py      # motion preview and cut-sheet preview
 python3 assembly.py    # exploded assembly diagram
-python3 drawings.py    # engineering drawings DWG-01..05 and engineering_drawings.pdf
+python3 drawings.py    # engineering drawings DWG-01..04, DWG-06 and engineering_drawings.pdf (DWG-05 is drawn separately)
 python3 illustrations.py  # kid-friendly illustrations (muscle pair, lever, parallelogram, build steps)
 ```
 
