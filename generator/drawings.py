@@ -186,14 +186,15 @@ notes = ["NOTES",
          "1. All parts laser cut from 3 mm acrylic, cut lines only. Kerf not compensated;",
          "    holes for M3 are Ø3.3 clearance, slots for 3 mm tabs are 3.2 wide.",
          "2. Layer stack, back to front: servo (behind) | backboard | upper arm |",
-         "    elbow spacer | forearm | elbow horn | washer + nylock.",
-         "3. Shoulder horn and elbow horn must stay parallel; set REST_DEG in code.",
+         "    elbow spacer | forearm | elbow horn | washer + 2 locked nuts (see DWG-05).",
+         "3. Shoulder and elbow horns must stay parallel: set REST_DEG (sketch)",
+         "    or use Calibration on the admin page (Wi-Fi version).",
          "4. Cords: braided line, tied at R16.8 on both horns; length = pivot",
          "    distance (70 mm). Glue each knot.",
          "5. Cross horn (elbow): cut off the short arms; open the centre to Ø3.",
          "6. Hand clears the base by about 13 mm when the arm hangs straight."]
 for i, n in enumerate(notes):
-    c.text(0, 1 - i * 0.1, n, fontsize=7.6 if i else 8.5, fontweight="bold" if i == 0 else "normal", va="top", transform=c.transAxes)
+    c.text(0, 1 - i * 0.09, n, fontsize=7.6 if i else 8.5, fontweight="bold" if i == 0 else "normal", va="top", transform=c.transAxes)
 figs.append(("DWG-01_general_arrangement", fig))
 
 # ================================================================ DWG-02 Arm parts
@@ -337,7 +338,7 @@ for n, y in pins.items():
     w.plot([160, 166], [y, y], color=LINE, lw=1); w.text(157, y, n.strip(), ha="right", va="center", fontsize=8.5, family="DejaVu Sans Mono")
 w.text(130, 53, "FLASH button: Wi-Fi setup", ha="center", fontsize=6.8)
 w.text(130, 47, "Blue LED (GPIO2): status", ha="center", fontsize=6.8)
-w.text(130, 32, "USB: first install only", ha="center", fontsize=8)
+w.text(130, 32, "USB ← power bank (board power)", ha="center", fontsize=8)
 box_(215, 145, 45, 18, "External 5 V supply", "#fdeaea")
 box_(215, 105, 45, 30, "Servo", "#f2f2f2")
 box_(215, 55, 45, 30, "10 kΩ pot (knob)", "#f7f2e6")
@@ -367,6 +368,7 @@ for i, t_ in enumerate(["Servo signal → D2 (GPIO4) via 220 Ω",
                         "470 µF across the supply, + to +5 V",
                         "Pot: wiper → A0; outer legs → 3V3, GND",
                         "No demo button: use the admin page",
+                        "Board power: USB (power bank)",
                         "Dots = connections",
                         "Firmware: firmware/elbow_arm_wifi",
                         "Wi-Fi setup: Servo-Setup-XXXX hotspot"]):

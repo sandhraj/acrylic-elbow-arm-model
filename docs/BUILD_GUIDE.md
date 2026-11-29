@@ -63,12 +63,19 @@ A shopping list with spare quantities to buy is in [`drawings/BOM.md`](../drawin
 
 | Where | Part | Qty |
 | --- | --- | --- |
-| Elbow pivot | M3 × 20 bolt + M3 nylock nut + M3 washer | 1 |
-| Upper arm to backboard | M3 × 12 bolt + M3 nut | 2 |
-| Wrist | M3 × 10 bolt + M3 nylock nut | 2 |
-| Elbow horn to forearm | M2 × 10 bolt + M2 nut | 2 |
+| Elbow pivot | M3 × 20 bolt + 2 × M3 nut (locked against each other) + M3 washer | 1 |
+| Upper arm to backboard | M3 × 12 bolt + M3 nut + a drop of thread-locker | 2 |
+| Wrist | M3 × 10 bolt + M3 nut + a drop of thread-locker | 2 |
+| Elbow horn to forearm | M2 × 10 bolt + M2 nut (plain; tighten firmly) | 2 |
 | Servo to backboard | the 2 self-tapping screws that come with the MG90S | 2 |
 | Feet | stick-on rubber bumpers | 4 |
+
+**Nuts:** the model uses plain hex nuts, which are easy to buy. [DWG-05](../drawings/DWG-05_fastener_locations.png) shows where each one goes.
+
+- **Wrist and upper arm:** tighten the nut, then add a tiny drop of medium thread-locker (Loctite 243 or similar) where the bolt comes out of the nut. Keep it off the acrylic: thread-locker can crack it.
+- **Elbow:** no thread-locker. Use two nuts locked against each other, so the joint keeps swinging freely.
+- **Nylock nuts (optional, M3 only):** you can use M3 nylock nuts instead of plain nut + thread-locker, and one M3 nylock instead of the two elbow nuts.
+- **M2 nuts:** these are always plain, because M2 nylocks are hard to find in shops. Tighten them firmly; the horn is clamped flat against the forearm, so they stay put.
 
 **Electronics**
 
@@ -88,6 +95,7 @@ A shopping list with spare quantities to buy is in [`drawings/BOM.md`](../drawin
 
 - Braided fishing line, 20–30 lb: about 40 cm. Braid doesn't stretch; nylon monofilament does.
 - Fevikwik or acrylic cement for the tab joints, and a drop for each knot.
+- Medium-strength thread-locker (Loctite 243 or similar): a small tube, for the wrist and upper-arm nuts. Not needed if you use nylock nuts.
 
 **Tools**
 
@@ -154,7 +162,7 @@ The exploded diagram shows where every part goes. Its two section drawings show 
 **Layer stack (back to front)**
 
 - **Shoulder:** servo (from behind, tabs on the back face of the backboard) → backboard → upper arm → shoulder horn.
-- **Elbow:** bolt head (sitting in the Ø 7 hole in the backboard) → upper arm → spacer → forearm → elbow horn (hub facing you) → washer → nylock nut.
+- **Elbow:** bolt head (sitting in the Ø 7 hole in the backboard) → upper arm → spacer → forearm → elbow horn (hub facing you) → washer → nut 1 → nut 2 (locked against nut 1).
 
 **Steps**
 
@@ -162,9 +170,9 @@ The exploded diagram shows where every part goes. Its two section drawings show 
 2. **Fit the servo.** Push the MG90S into the backboard's window from the back, shaft at the top end of the window and pointing to the front. The mounting tabs rest on the back face. Fix it with its two screws, which self-tap into the Ø 1.6 pilot holes.
 3. **Prepare the elbow horn.** Snip the plastic cross horn's two short arms off flush with the hub. Drill the centre out to 3 mm. Measure the shoulder horn's outermost hole from its centre (about 16.8 mm) and mark the elbow-horn hole at the same distance.
 4. **Fit the elbow horn.** Lay it on the front of the forearm with the hub over the elbow hole and the long arm along the two slots. Bolt it down with 2 × M2 × 10 through whichever horn holes sit over the slots: heads behind the forearm, nuts on top.
-5. **Attach the hand.** Bolt it to the front of the forearm's wrist end with 2 × M3 × 10 and nylock nuts. Take the top bolt out later if you want to show the wrist as a second hinge.
-6. **Make the elbow.** Push the M3 × 20 from behind through the upper arm, spacer, forearm and elbow horn hub. Add the washer and nylock nut. Tighten until the forearm swings freely without wobbling.
-7. **Mount the arm.** Lay the upper arm flat on the front of the backboard. The top of the servo pokes into the upper arm's window and the elbow bolt head drops into the Ø 7 hole. Fix it with 2 × M3 × 12 bolts from the front, nuts on the back.
+5. **Attach the hand.** Bolt it to the front of the forearm's wrist end with 2 × M3 × 10 and nuts. When they're tight, put a tiny drop of thread-locker where each bolt comes out of its nut, keeping it off the acrylic. Nylock nuts can be used instead. Take the top bolt out later if you want to show the wrist as a second hinge.
+6. **Make the elbow.** Push the M3 × 20 from behind through the upper arm, spacer, forearm and elbow horn hub. Add the washer and the first nut. Tighten it until the forearm swings freely without wobbling. Then hold the first nut still with a spanner and tighten the second nut hard against it, so the two lock together. No thread-locker here. Alternatively, use one M3 nylock nut and tighten it until the forearm swings freely.
+7. **Mount the arm.** Lay the upper arm flat on the front of the backboard. The top of the servo pokes into the upper arm's window and the elbow bolt head drops into the Ø 7 hole. Fix it with 2 × M3 × 12 bolts from the front, nuts on the back, then add a drop of thread-locker on each nut (or use nylock nuts).
 8. **Wire and program.** For the Arduino sketch, wire the ESP8266 as in DWG-04, mount the knob and button in the base and upload the sketch (section 6). For the Wi-Fi admin version, wire as in DWG-06 instead (no button) and install the firmware (section 6). On power-up the servo goes to its REST position.
 9. **Fit the shoulder horn.** With the servo powered at REST and the arm hanging straight, press the metal horn onto the spline parallel to the elbow horn: front end pointing down and forward, about 25° off vertical. Fix it with the horn screw. If the spline teeth stop it lining up exactly, adjust `REST_DEG` in the sketch a few degrees until the two horns are exactly parallel.
 10. **Tie the muscles.** Keep the servo powered at REST and the arm hanging straight.
@@ -237,6 +245,7 @@ The [`firmware/elbow_arm_wifi`](../firmware/elbow_arm_wifi) firmware is an alter
 | Pot outer legs | 3V3 and GND | Knob fully down = arm straight |
 | Pot middle leg (wiper) | A0 | |
 | Demo button | Not used | The biceps-curl demo is started from the admin page |
+| Board power | USB (power bank or phone charger) | The servo still runs from its own 5 V supply |
 
 Don't connect the external 5 V to the board's VV/VIN pin while USB is plugged in: that would push 5 V back into the computer. Use 115200 baud for any USB work; boards with clone FT232R USB chips are unreliable at higher speeds.
 
@@ -269,7 +278,8 @@ To run setup again later, either:
 **Mechanical**
 
 - Matching holes on the two horns matter more than anything else. Measure both from the centre of the hub, not from the edge.
-- Do not overtighten the elbow nylock. The forearm should drop under its own weight when the servo is unpowered.
+- Do not overtighten the elbow. Set the first nut so the forearm drops under its own weight when the servo is unpowered, then lock the second nut against it.
+- Thread-locker attacks acrylic. Add it only after tightening, as a tiny drop on the bolt end beyond the nut, and wipe away anything that runs towards the plastic.
 - Acrylic cracks if bolts are forced. Open any tight hole with a 3.5 mm drill by hand rather than forcing the bolt.
 - Glue the frame tabs only after the dry fit is square; Fevikwik sets in seconds.
 
@@ -304,8 +314,9 @@ To run setup again later, either:
 | Servo only moves about 90° | Default ESP8266 pulse range | Keep `PULSE_MIN_US` 500 and `PULSE_MAX_US` 2400 in `servo.attach` |
 | Servo buzzes at full bend | Asking for more travel than the arm allows | Sketch: lower `RANGE_DEG` by 5–10. Wi-Fi version: move the Bent value 30–50 µs towards Straight in Calibration |
 | Phone can't find ElbowArm | Wi-Fi off or board still booting | Check `WIFI_ON = true`; wait a few seconds after power-up |
-| Elbow stiff or sticky | Nylock too tight | Back it off a quarter turn |
-| Elbow wobbles | Nylock too loose | Tighten until the wobble just stops |
+| Elbow stiff or sticky | Elbow nuts too tight | Hold the inner nut, undo the outer one, back the inner nut off a quarter turn, then lock the outer nut against it again (with a nylock, just back it off a quarter turn) |
+| Elbow wobbles | Elbow nuts too loose | Undo the outer nut, tighten the inner one until the wobble just stops, then lock the outer nut against it again |
+| Wrist or upper-arm nuts work loose | No thread-locker | Retighten and add a drop of thread-locker (off the acrylic), or use M3 nylock nuts |
 | Shoulder horn rubs the upper servo screw | Tall screw head | Use a lower-profile head, or put a thin washer under the horn |
 | Tabs loose in slots | Thin sheet | Glue the joints |
 | Phone drops the Servo-Setup hotspot | Phone leaves networks without internet | Wait for the sign-in page, or open `http://192.168.4.1` straight away; turn off mobile data and auto-join for your home Wi-Fi during setup |

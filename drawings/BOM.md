@@ -32,8 +32,13 @@ Pan or socket head bolts (not truss/mushroom heads). See [DWG-05](DWG-05_fastene
 | M2 × 8 self-tapping screw | Servo to backboard (normally in the servo bag) | 2 | 4 |
 | M7 × 0.75 panel nut + washer | Potentiometer (check thread on your pot) | 1 | 2 |
 | Stick-on rubber feet | Base | 4 | 4 |
+| M3 nylock nut (optional) | Instead of plain M3 nut + thread-locker; one nylock replaces the two elbow nuts | (5) | 8 |
+
+**Nylock nuts are optional, and only for M3.** The plain nuts with thread-locker above are the standard build. M2 nylocks aren't needed (they're also hard to find in shops): the M2 nuts on the elbow horn stay plain and are tightened firmly.
 
 ## Electronics
+
+This table is for the Arduino sketch, wired as in [DWG-04](DWG-04_wiring.png). For the Wi-Fi admin version, see the changes below it.
 
 | Item | Qty | Notes |
 |---|---|---|
@@ -50,12 +55,24 @@ Pan or socket head bolts (not truss/mushroom heads). See [DWG-05](DWG-05_fastene
 | Micro-USB data cable, short and thick | 1 | Not charge-only |
 | USB power bank | 1 | Keep total capacitance on the 5 V line under about 1000 µF |
 
+### Wi-Fi admin version ([DWG-06](DWG-06_wiring_wifi.png))
+
+Same as the table above, with these changes:
+
+| Change | Item | Qty | Notes |
+|---|---|---|---|
+| Leave out | Momentary push button | – | The demo is started from the admin page |
+| Add | 220 Ω resistor | 1 | In series in the servo signal wire (D2). Use this instead of the optional 330 Ω |
+| Add | 5 V supply, 2 A or more, with a DC jack or screw terminal | 1 | Powers the servo only. Its GND joins the board's GND |
+| Move | 470 µF 16 V capacitor | 1 | Across the servo supply's + and GND, near the servo (not across VIN) |
+| Keep | USB power bank or phone charger, micro-USB data cable | 1 | Powers the board |
+
 ## Consumables
 
 | Item | Qty |
 |---|---|
 | Braided fishing line, 20–30 lb | ~40 cm |
-| Medium-strength thread-locker (Loctite 243 or similar) | 1 small tube |
+| Medium-strength thread-locker (Loctite 243 or similar) | 1 small tube (not needed with nylock nuts) |
 | Fevikwik / super glue | 1 tube |
 
 Thread-locker: a tiny drop on the wrist and upper-arm nuts only, kept off the acrylic (it can crack it). The elbow uses two nuts locked against each other instead.
