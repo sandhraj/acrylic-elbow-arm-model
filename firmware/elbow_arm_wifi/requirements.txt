@@ -1,0 +1,3 @@
+mpy-cross==1.24.1.post3   # must match the board firmware (MicroPython 1.24.1)
+pyserial
+esptool

@@ -1,0 +1,5 @@
+# secrets and local settings: never commit
+.ota_token
+board_host.txt
+wifi.json
+.venv/
