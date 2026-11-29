@@ -39,17 +39,19 @@ What it teaches:
 
 **The lever.** The cords pull between 7 and 17 mm from the elbow pivot, but the hand is about 90 mm away. A 30 mm pull on the biceps sweeps the hand through a large arc. That makes the arm fast and far-reaching, but the muscle has to pull several times harder than the weight in the hand. The horn has its best grip when the forearm is near horizontal, which is the same position where a real arm works hardest to hold a load.
 
-**The control.** The ESP8266 plays the role of the brain and nerves. It reads the knob (potentiometer) and moves the servo to match, easing in and out so the motion looks natural. Press the button and it runs slow curls on its own, printing which muscle is contracting to the Serial Monitor. It also makes its own Wi-Fi hotspot, so a phone can move the arm with an on-screen slider.
+**The control.** The ESP8266 plays the role of the brain and nerves. It reads the knob (potentiometer) and moves the servo to match, easing in and out so the motion looks natural. Press the button and it runs slow curls on its own, printing which muscle is contracting to the Serial Monitor. It also makes its own Wi-Fi hotspot, so a phone can move the arm with an on-screen slider. The Wi-Fi admin version (section 6) joins your home Wi-Fi instead. Its admin page shows the arm live, and you drag it on screen to move the real arm.
 
 ![The arm straight, half bent and fully bent, with the two horns staying parallel](../images/motion_preview.png)
 
 ## 3. Components and parts list
 
+A shopping list with spare quantities to buy is in [`drawings/BOM.md`](../drawings/BOM.md).
+
 **Laser-cut acrylic (3 mm, one 171 × 285 mm piece)**
 
 | # | Part | Qty | Size (mm) | Job |
 | --- | --- | --- | --- | --- |
-| A1 | Base | 1 | 145 × 90 | Holds the frame; holes for knob and button |
+| A1 | Base | 1 | 145 × 90 | Holds the frame; holes for knob and button (the button hole is unused in the Wi-Fi version) |
 | A2 | Backboard | 1 | 70 × 203 (incl. tabs) | The "torso"; servo window near the top |
 | A3 | Gusset | 2 | 43 × 78 | Triangle braces behind the backboard |
 | A4 | Upper arm (humerus) | 1 | 48 × 111 | Sits flat on the backboard |
@@ -61,12 +63,19 @@ What it teaches:
 
 | Where | Part | Qty |
 | --- | --- | --- |
-| Elbow pivot | M3 × 20 bolt + M3 nylock nut + M3 washer | 1 |
-| Upper arm to backboard | M3 × 12 bolt + M3 nut | 2 |
-| Wrist | M3 × 10 bolt + M3 nylock nut | 2 |
-| Elbow horn to forearm | M2 × 10 bolt + M2 nut | 2 |
+| Elbow pivot | M3 × 20 bolt + 2 × M3 nut (locked against each other) + M3 washer | 1 |
+| Upper arm to backboard | M3 × 12 bolt + M3 nut + a drop of thread-locker | 2 |
+| Wrist | M3 × 10 bolt + M3 nut + a drop of thread-locker | 2 |
+| Elbow horn to forearm | M2 × 10 bolt + M2 nut (plain; tighten firmly) | 2 |
 | Servo to backboard | the 2 self-tapping screws that come with the MG90S | 2 |
 | Feet | stick-on rubber bumpers | 4 |
+
+**Nuts:** the model uses plain hex nuts, which are easy to buy. [DWG-05](../drawings/DWG-05_fastener_locations.png) shows where each one goes.
+
+- **Wrist and upper arm:** tighten the nut, then add a tiny drop of medium thread-locker (Loctite 243 or similar) where the bolt comes out of the nut. Keep it off the acrylic: thread-locker can crack it.
+- **Elbow:** no thread-locker. Use two nuts locked against each other, so the joint keeps swinging freely.
+- **Nylock nuts (optional, M3 only):** you can use M3 nylock nuts instead of plain nut + thread-locker, and one M3 nylock instead of the two elbow nuts.
+- **M2 nuts:** these are always plain, because M2 nylocks are hard to find in shops. Tighten them firmly; the horn is clamped flat against the forearm, so they stay put.
 
 **Electronics**
 
@@ -75,15 +84,18 @@ What it teaches:
 | MG90S servo (metal gear) | 1 | With its horns: the metal double-arm horn goes on the servo; the plastic cross horn goes at the elbow |
 | ESP8266 board (NodeMCU v2/v3 or Wemos D1 mini) | 1 | Plus micro-USB cable. Drives the one servo directly, so no servo driver board is needed |
 | 10 kΩ potentiometer + knob | 1 | Panel mount, 7 mm bush |
-| Mini push button, momentary (PBS-110 type) | 1 | Panel mount, 7 mm hole |
+| Mini push button, momentary (PBS-110 type) | 1 | Panel mount, 7 mm hole. Arduino sketch only; the Wi-Fi version starts the demo from its admin page |
 | 470 µF electrolytic capacitor, 10 V or more | 1 | Recommended; steadies the servo supply |
 | Jumper wires (Dupont) | ~10 | Female-to-female for the board's header pins |
 | USB power bank | 1 | Better than a laptop port |
+| **Wi-Fi admin version only:** 220 Ω resistor | 1 | In series with the servo signal wire, to protect the pin |
+| **Wi-Fi admin version only:** 5 V supply, 2 A or more | 1 | Powers the servo separately (DWG-06); its GND joins the board's GND |
 
 **Consumables**
 
 - Braided fishing line, 20–30 lb: about 40 cm. Braid doesn't stretch; nylon monofilament does.
 - Fevikwik or acrylic cement for the tab joints, and a drop for each knot.
+- Medium-strength thread-locker (Loctite 243 or similar): a small tube, for the wrist and upper-arm nuts. Not needed if you use nylock nuts.
 
 **Tools**
 
@@ -95,14 +107,16 @@ What it teaches:
 
 ## 4. Engineering drawings
 
-Four A4 drawing sheets, plus the cut layout. All dimensions are in millimetres. The DXF and SVG files are the master for cutting; these sheets are for checking parts and understanding the design. The full set is also in [`engineering_drawings.pdf`](../drawings/engineering_drawings.pdf).
+Six A4 drawing sheets, plus the cut layout. All dimensions are in millimetres. The DXF and SVG files are the master for cutting; these sheets are for checking parts and understanding the design. DWG-01 to DWG-04 and DWG-06 are also in [`engineering_drawings.pdf`](../drawings/engineering_drawings.pdf). DWG-05 has its own PDF, [`DWG-05_fastener_locations.pdf`](../drawings/DWG-05_fastener_locations.pdf).
 
 | Sheet | Title | Scale | What it shows |
 | --- | --- | --- | --- |
 | DWG-01 | General arrangement | about 1:2 | Front elevation with key heights and lengths; plan view of the base; build notes |
 | DWG-02 | Arm parts | 1:1 on A4 | Upper arm, forearm, hand and spacer, with hole tables. Includes a 50 mm scale-check bar |
 | DWG-03 | Frame parts | about 1:1.25 | Backboard, base and gusset, with hole and slot tables |
-| DWG-04 | Wiring diagram | not to scale | ESP8266, servo, knob, button and capacitor connections |
+| DWG-04 | Wiring diagram | not to scale | ESP8266, servo, knob, button and capacitor connections (Arduino sketch) |
+| DWG-05 | Fastener locations | not to scale | Where every screw, nut and washer goes: front view, base from above, elbow section, key |
+| DWG-06 | Wiring diagram, Wi-Fi admin version | not to scale | Servo on D2 through 220 Ω, separate 5 V servo supply, knob (firmware/elbow_arm_wifi) |
 
 **How to read the hole tables.** Each hole or slot has a red letter on the drawing. The table gives its X and Y position from the part's datum (marked on each sheet: usually the main pivot hole), its size and what it is for. Rectangles are listed as width × height.
 
@@ -129,6 +143,14 @@ Four A4 drawing sheets, plus the cut layout. All dimensions are in millimetres. 
 
 ![DWG-04 Wiring diagram](../drawings/DWG-04_wiring.png)
 
+**DWG-05 Fastener locations:** where every screw goes, with an elbow close-up.
+
+![DWG-05 Fastener locations](../drawings/DWG-05_fastener_locations.png)
+
+**DWG-06 Wiring diagram (Wi-Fi admin version):**
+
+![DWG-06 Wiring diagram, Wi-Fi admin version](../drawings/DWG-06_wiring_wifi.png)
+
 **Cut layout:** all eight parts nested on one 171 × 285 mm piece, at least 3 mm apart.
 
 ![Nested cut layout, 171 x 285 mm](../images/cut_sheet_preview.png)
@@ -140,7 +162,7 @@ The exploded diagram shows where every part goes. Its two section drawings show 
 **Layer stack (back to front)**
 
 - **Shoulder:** servo (from behind, tabs on the back face of the backboard) → backboard → upper arm → shoulder horn.
-- **Elbow:** bolt head (sitting in the Ø 7 hole in the backboard) → upper arm → spacer → forearm → elbow horn (hub facing you) → washer → nylock nut.
+- **Elbow:** bolt head (sitting in the Ø 7 hole in the backboard) → upper arm → spacer → forearm → elbow horn (hub facing you) → washer → nut 1 → nut 2 (locked against nut 1).
 
 **Steps**
 
@@ -148,10 +170,10 @@ The exploded diagram shows where every part goes. Its two section drawings show 
 2. **Fit the servo.** Push the MG90S into the backboard's window from the back, shaft at the top end of the window and pointing to the front. The mounting tabs rest on the back face. Fix it with its two screws, which self-tap into the Ø 1.6 pilot holes.
 3. **Prepare the elbow horn.** Snip the plastic cross horn's two short arms off flush with the hub. Drill the centre out to 3 mm. Measure the shoulder horn's outermost hole from its centre (about 16.8 mm) and mark the elbow-horn hole at the same distance.
 4. **Fit the elbow horn.** Lay it on the front of the forearm with the hub over the elbow hole and the long arm along the two slots. Bolt it down with 2 × M2 × 10 through whichever horn holes sit over the slots: heads behind the forearm, nuts on top.
-5. **Attach the hand.** Bolt it to the front of the forearm's wrist end with 2 × M3 × 10 and nylock nuts. Take the top bolt out later if you want to show the wrist as a second hinge.
-6. **Make the elbow.** Push the M3 × 20 from behind through the upper arm, spacer, forearm and elbow horn hub. Add the washer and nylock nut. Tighten until the forearm swings freely without wobbling.
-7. **Mount the arm.** Lay the upper arm flat on the front of the backboard. The top of the servo pokes into the upper arm's window and the elbow bolt head drops into the Ø 7 hole. Fix it with 2 × M3 × 12 bolts from the front, nuts on the back.
-8. **Wire and program.** Wire the ESP8266 as in DWG-04, mount the knob and button in the base and upload the sketch (section 6). On power-up the servo goes to its REST position.
+5. **Attach the hand.** Bolt it to the front of the forearm's wrist end with 2 × M3 × 10 and nuts. When they're tight, put a tiny drop of thread-locker where each bolt comes out of its nut, keeping it off the acrylic. Nylock nuts can be used instead. Take the top bolt out later if you want to show the wrist as a second hinge.
+6. **Make the elbow.** Push the M3 × 20 from behind through the upper arm, spacer, forearm and elbow horn hub. Add the washer and the first nut. Tighten it until the forearm swings freely without wobbling. Then hold the first nut still with a spanner and tighten the second nut hard against it, so the two lock together. No thread-locker here. Alternatively, use one M3 nylock nut and tighten it until the forearm swings freely.
+7. **Mount the arm.** Lay the upper arm flat on the front of the backboard. The top of the servo pokes into the upper arm's window and the elbow bolt head drops into the Ø 7 hole. Fix it with 2 × M3 × 12 bolts from the front, nuts on the back, then add a drop of thread-locker on each nut (or use nylock nuts).
+8. **Wire and program.** For the Arduino sketch, wire the ESP8266 as in DWG-04, mount the knob and button in the base and upload the sketch (section 6). For the Wi-Fi admin version, wire as in DWG-06 instead (no button) and install the firmware (section 6). On power-up the servo goes to its REST position.
 9. **Fit the shoulder horn.** With the servo powered at REST and the arm hanging straight, press the metal horn onto the spline parallel to the elbow horn: front end pointing down and forward, about 25° off vertical. Fix it with the horn screw. If the spline teeth stop it lining up exactly, adjust `REST_DEG` in the sketch a few degrees until the two horns are exactly parallel.
 10. **Tie the muscles.** Keep the servo powered at REST and the arm hanging straight.
     - **Biceps:** front tip of the shoulder horn to the front tip of the elbow horn.
@@ -164,7 +186,12 @@ The exploded diagram shows where every part goes. Its two section drawings show 
 
 ## 6. Electronics and code
 
-**Wiring** (see DWG-04)
+There are two firmware options. They need different wiring:
+
+- **Arduino sketch** (below, DWG-04): knob, demo button, and its own phone hotspot.
+- **Wi-Fi admin version** ([further down](#wi-fi-admin-version-micropython), DWG-06): joins your home Wi-Fi, gives an admin page with a draggable arm, and updates over Wi-Fi.
+
+**Wiring for the Arduino sketch** (see DWG-04)
 
 | From | To (NodeMCU label) |
 | --- | --- |
@@ -207,7 +234,7 @@ Power the board from a USB power bank. Laptop ports often can't supply the servo
 
 The [`firmware/elbow_arm_wifi`](../firmware/elbow_arm_wifi) firmware is an alternative to the Arduino sketch. The board joins your home Wi-Fi and serves an admin page. The page draws the arm live: backboard, servo, both horns, and the biceps and triceps cords. You drag the forearm on screen and the real arm follows. After a one-time USB install, every update goes over Wi-Fi.
 
-**Wiring for this version** (it differs from DWG-04):
+**Wiring for this version** (see DWG-06; it differs from DWG-04):
 
 | From | To | Notes |
 | --- | --- | --- |
@@ -218,6 +245,7 @@ The [`firmware/elbow_arm_wifi`](../firmware/elbow_arm_wifi) firmware is an alter
 | Pot outer legs | 3V3 and GND | Knob fully down = arm straight |
 | Pot middle leg (wiper) | A0 | |
 | Demo button | Not used | The biceps-curl demo is started from the admin page |
+| Board power | USB (power bank or phone charger) | The servo still runs from its own 5 V supply |
 
 Don't connect the external 5 V to the board's VV/VIN pin while USB is plugged in: that would push 5 V back into the computer. Use 115200 baud for any USB work; boards with clone FT232R USB chips are unreliable at higher speeds.
 
@@ -250,7 +278,8 @@ To run setup again later, either:
 **Mechanical**
 
 - Matching holes on the two horns matter more than anything else. Measure both from the centre of the hub, not from the edge.
-- Do not overtighten the elbow nylock. The forearm should drop under its own weight when the servo is unpowered.
+- Do not overtighten the elbow. Set the first nut so the forearm drops under its own weight when the servo is unpowered, then lock the second nut against it.
+- Thread-locker attacks acrylic. Add it only after tightening, as a tiny drop on the bolt end beyond the nut, and wipe away anything that runs towards the plastic.
 - Acrylic cracks if bolts are forced. Open any tight hole with a 3.5 mm drill by hand rather than forcing the bolt.
 - Glue the frame tabs only after the dry fit is square; Fevikwik sets in seconds.
 
@@ -269,7 +298,7 @@ To run setup again later, either:
 **Presentation**
 
 - Add printed labels: humerus, radius, ulna, biceps, triceps, tendon, elbow (hinge joint).
-- Use DEMO mode, or the phone slider, while presenting so both hands are free to point.
+- Use DEMO mode, the phone slider, or the Wi-Fi version's **Start biceps curls** button while presenting, so both hands are free to point. On the admin page, the biceps or triceps cord lights up as it pulls, which makes a good live diagram to project.
 - Show the lever: bend the arm slowly and point out how a small pull near the elbow makes the hand move a long way.
 - Unplug the servo and move the arm by hand to show that each muscle can only pull, never push.
 - Remove the top wrist bolt to show a second hinge joint.
@@ -279,14 +308,15 @@ To run setup again later, either:
 | Problem | Likely cause | Fix |
 | --- | --- | --- |
 | One cord goes slack partway through the movement | Horns not parallel, or tie holes at different distances from the centre | Adjust `REST_DEG`; re-tie at matching holes |
-| Arm bends when it should straighten | Servo turns the other way | Set `REVERSE = true` |
+| Arm bends when it should straighten | Servo turns the other way | Sketch: set `REVERSE = true`. Wi-Fi version: swap the Straight and Bent values in Calibration |
 | Knob works backwards | Pot outer legs swapped | Swap the 3V3 and GND legs, or set `REVERSE` |
 | Board resets or servo jitters | Weak USB supply | Use a power bank; add the 470 µF capacitor |
 | Servo only moves about 90° | Default ESP8266 pulse range | Keep `PULSE_MIN_US` 500 and `PULSE_MAX_US` 2400 in `servo.attach` |
-| Servo buzzes at full bend | Asking for more travel than the arm allows | Lower `RANGE_DEG` by 5–10 |
+| Servo buzzes at full bend | Asking for more travel than the arm allows | Sketch: lower `RANGE_DEG` by 5–10. Wi-Fi version: move the Bent value 30–50 µs towards Straight in Calibration |
 | Phone can't find ElbowArm | Wi-Fi off or board still booting | Check `WIFI_ON = true`; wait a few seconds after power-up |
-| Elbow stiff or sticky | Nylock too tight | Back it off a quarter turn |
-| Elbow wobbles | Nylock too loose | Tighten until the wobble just stops |
+| Elbow stiff or sticky | Elbow nuts too tight | Hold the inner nut, undo the outer one, back the inner nut off a quarter turn, then lock the outer nut against it again (with a nylock, just back it off a quarter turn) |
+| Elbow wobbles | Elbow nuts too loose | Undo the outer nut, tighten the inner one until the wobble just stops, then lock the outer nut against it again |
+| Wrist or upper-arm nuts work loose | No thread-locker | Retighten and add a drop of thread-locker (off the acrylic), or use M3 nylock nuts |
 | Shoulder horn rubs the upper servo screw | Tall screw head | Use a lower-profile head, or put a thin washer under the horn |
 | Tabs loose in slots | Thin sheet | Glue the joints |
 | Phone drops the Servo-Setup hotspot | Phone leaves networks without internet | Wait for the sign-in page, or open `http://192.168.4.1` straight away; turn off mobile data and auto-join for your home Wi-Fi during setup |
@@ -298,7 +328,9 @@ To run setup again later, either:
 | File | What it is |
 | --- | --- |
 | [`cad/arm_model_cut_3mm_acrylic.dxf`](../cad/arm_model_cut_3mm_acrylic.dxf) / [`.svg`](../cad/arm_model_cut_3mm_acrylic.svg) | Laser cut files, 1:1 mm, cut lines only, all parts nested on 171 × 285 mm |
-| [`drawings/engineering_drawings.pdf`](../drawings/engineering_drawings.pdf) | DWG-01 to DWG-04 as one A4 PDF |
+| [`drawings/engineering_drawings.pdf`](../drawings/engineering_drawings.pdf) | DWG-01 to DWG-04 and DWG-06 as one A4 PDF |
+| [`drawings/DWG-05_fastener_locations.pdf`](../drawings/DWG-05_fastener_locations.pdf) / [`.png`](../drawings/DWG-05_fastener_locations.png) | Fastener locations |
+| [`drawings/BOM.md`](../drawings/BOM.md) | Parts list with spare quantities to buy |
 | [`drawings/assembly_diagram.png`](../drawings/assembly_diagram.png) / `.pdf` | Exploded view, parts list and layer sections |
 | [`firmware/elbow_arm_esp8266/elbow_arm_esp8266.ino`](../firmware/elbow_arm_esp8266/elbow_arm_esp8266.ino) | ESP8266 sketch: knob, demo button and phone control |
 | [`firmware/elbow_arm_wifi/`](../firmware/elbow_arm_wifi) | MicroPython Wi-Fi version: admin page with a draggable arm, Wi-Fi setup from a phone, updates over Wi-Fi |

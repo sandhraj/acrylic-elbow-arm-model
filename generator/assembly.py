@@ -175,12 +175,13 @@ rect(s2, 0, 3, 18, PAL["frame"], y=12.5); rect(s2, 0, 3, 18, PAL["frame"], y=-12
 rect(s2, 3, 3, 36, PAL["arm"]); rect(s2, 6, 3, 11, PAL["ring"]); rect(s2, 9, 3, 30, PAL["arm"])
 rect(s2, 12, 2, 26, PAL["horn2"]); rect(s2, 14, 2.5, 9, PAL["horn2"]); rect(s2, 16.5, 0.7, 7, "#b0b0b0")
 s2.add_patch(Rectangle((0.2, -2.75), 2.6, 5.5, fc="#8c8c8c", ec="#333", lw=0.6, zorder=6))        # head in the hole
-s2.add_patch(Rectangle((2.8, -1.5), 18.0, 3, fc="#b0b0b0", ec="#333", lw=0.6, zorder=5))
-s2.add_patch(Rectangle((17.2, -2.9), 4, 5.8, fc="#8c8c8c", ec="#333", lw=0.6, zorder=6))
+s2.add_patch(Rectangle((2.8, -1.5), 19.9, 3, fc="#b0b0b0", ec="#333", lw=0.6, zorder=5))
+s2.add_patch(Rectangle((17.2, -2.9), 2.4, 5.8, fc="#8c8c8c", ec="#333", lw=0.6, zorder=6))       # nut 1
+s2.add_patch(Rectangle((19.6, -2.9), 2.4, 5.8, fc="#8c8c8c", ec="#333", lw=0.6, zorder=6))       # nut 2, locked against nut 1
 lab(s2, "backboard\n(7 mm hole)", (1.5, 21), (-7, 19)); lab(s2, "bolt head sits\nin the hole", (1.5, 0), (-8, -9))
 lab(s2, "upper arm", (4.5, -18), (-3, -21)); lab(s2, "spacer", (7.5, 5.5), (8, 15)); lab(s2, "forearm", (10.5, -15), (12, -21))
-lab(s2, "elbow horn", (13, 13), (19, 19)); lab(s2, "washer", (16.85, -3.5), (22, -14)); lab(s2, "nylock", (19.2, 2.9), (26, 8))
-s2.text(-14, -27.5, "M3 x 20. Tighten only until the forearm swings freely.", fontsize=8, color="#333")
+lab(s2, "elbow horn", (13, 13), (19, 19)); lab(s2, "washer", (16.85, -3.5), (22, -14)); lab(s2, "2 nuts, locked\n(or 1 nylock)", (20.4, 2.9), (24, 9))
+s2.text(-14, -27.5, "M3 x 20. Nut 1 only until the forearm swings freely; lock nut 2 against it.", fontsize=8, color="#333")
 
 fig.savefig("out/assembly_diagram.png", dpi=130, bbox_inches="tight")
 fig.savefig("out/assembly_diagram.pdf", bbox_inches="tight")
