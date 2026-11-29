@@ -203,6 +203,41 @@ Power the board from a USB power bank. Laptop ports often can't supply the servo
 3. Tie the cords at REST.
 4. Turn the knob slowly to full. If the servo buzzes or strains at the bent end, lower `RANGE_DEG` by 5–10.
 
+### Wi-Fi admin version (MicroPython)
+
+The [`firmware/elbow_arm_wifi`](../firmware/elbow_arm_wifi) firmware is an alternative to the Arduino sketch. The board joins your home Wi-Fi and serves an admin page. The page draws the arm live: backboard, servo, both horns, and the biceps and triceps cords. You drag the forearm on screen and the real arm follows. After a one-time USB install, every update goes over Wi-Fi.
+
+**Wiring for this version** (it differs from DWG-04):
+
+| From | To | Notes |
+| --- | --- | --- |
+| Servo signal (yellow/orange) | **D2 (GPIO4)** through a **220 Ω** resistor | The resistor protects the pin |
+| Servo + (red) | **External 5 V supply** | Not VIN; the servo gets its own supply |
+| Servo − (brown) | Supply GND **and** board GND | The shared ground is required |
+| 470 µF capacitor | Across the servo's 5 V and GND, near the servo | + leg to 5 V |
+| Pot outer legs | 3V3 and GND | Knob fully down = arm straight |
+| Pot middle leg (wiper) | A0 | |
+| Demo button | Not used | The biceps-curl demo is started from the admin page |
+
+Don't connect the external 5 V to the board's VV/VIN pin while USB is plugged in: that would push 5 V back into the computer. Use 115200 baud for any USB work; boards with clone FT232R USB chips are unreliable at higher speeds.
+
+**Wi-Fi login (setup).** On first start, or when the saved network can't be reached, the board makes a setup hotspot, **Servo-Setup-XXXX** (password `servo-setup`). Join it from a phone and a sign-in page opens; if it doesn't, go to `http://192.168.4.1`. Pick your home network (2.4 GHz only), type its password and tap **Connect**. The page then shows the board's new address. Write it down, switch the phone back to your home Wi-Fi and open that address.
+
+To run setup again later, either:
+- use **Change Wi-Fi network** on the admin page, or
+- power up the board and hold its **FLASH** button while the blue LED blinks fast (the first 3 seconds).
+
+**Admin page** (`http://<board address>/`):
+
+- **Arm control:** drag the forearm in the drawing, or use the slider, to move the real arm. The arm glides to each new position. The biceps cord turns bold red while the elbow bends (flexion); the triceps cord turns bold blue while it straightens (extension).
+- **Presets:** **Straight**, **Half** and **Bent**, plus **Start biceps curls** for the demo.
+- **Knob:** turning it always takes control back. **Back to knob** does the same.
+- **Status:** knob position, servo pulse, servo timing, Wi-Fi signal, address, uptime, free memory and firmware version.
+- **Calibration:** set the pulse for *straight* and *fully bent* in 10 µs steps. **Go** moves the real arm there so you can check it, then **Save calibration**. The tested values are 759 µs straight, 2092 µs bent and 126° of travel. They match `REST_DEG` = 25 and 130° travel in the Arduino sketch. Stop if the servo buzzes or strains: that end is past the arm's limit.
+- **Board:** restart, or change Wi-Fi network.
+
+**Updates over Wi-Fi.** `python3 ota.py push` compiles the code, uploads it with a checksum, restarts the board and checks it came back. If new code ever fails to start, the board falls back to a small recovery server that still accepts updates, so USB isn't needed again. See the firmware [README](../firmware/elbow_arm_wifi/README.md) for details.
+
 ## 7. Tips
 
 **Laser cutting**
@@ -254,6 +289,9 @@ Power the board from a USB power bank. Laptop ports often can't supply the servo
 | Elbow wobbles | Nylock too loose | Tighten until the wobble just stops |
 | Shoulder horn rubs the upper servo screw | Tall screw head | Use a lower-profile head, or put a thin washer under the horn |
 | Tabs loose in slots | Thin sheet | Glue the joints |
+| Phone drops the Servo-Setup hotspot | Phone leaves networks without internet | Wait for the sign-in page, or open `http://192.168.4.1` straight away; turn off mobile data and auto-join for your home Wi-Fi during setup |
+| Admin page won't open | Board got a new address, or it's in setup mode | Check your router's device list, or look for the Servo-Setup hotspot (slow LED blink) |
+| Board's LED blinks fast all the time | Recovery mode: the app failed to start | Run `python3 ota.py crashlog`, fix and `push` again |
 
 ## 9. Files
 
@@ -263,6 +301,7 @@ Power the board from a USB power bank. Laptop ports often can't supply the servo
 | [`drawings/engineering_drawings.pdf`](../drawings/engineering_drawings.pdf) | DWG-01 to DWG-04 as one A4 PDF |
 | [`drawings/assembly_diagram.png`](../drawings/assembly_diagram.png) / `.pdf` | Exploded view, parts list and layer sections |
 | [`firmware/elbow_arm_esp8266/elbow_arm_esp8266.ino`](../firmware/elbow_arm_esp8266/elbow_arm_esp8266.ino) | ESP8266 sketch: knob, demo button and phone control |
+| [`firmware/elbow_arm_wifi/`](../firmware/elbow_arm_wifi) | MicroPython Wi-Fi version: admin page with a draggable arm, Wi-Fi setup from a phone, updates over Wi-Fi |
 | [`generator/`](../generator) | Python scripts that regenerate the parts, nesting, drawings and diagrams from parameters |
 
 Design and documentation by Sandheep Rajendran. Code under the MIT licence; drawings and documentation under CC BY 4.0. You're free to build, change and share the model; please credit the author.

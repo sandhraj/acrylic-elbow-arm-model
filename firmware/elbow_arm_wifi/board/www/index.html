@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elbow Arm Admin</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1c1e21;--mut:#6b7280;--line:#e5e7eb;--acc:#2563eb;--acr:#bfdbfe;--acr2:#60a5fa;--board:#eef2f7;--bic:#dc2626;--tri:#2563eb;--warn:#b45309;--dark:#374151}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d23;--fg:#e8eaed;--mut:#9aa0a6;--line:#2c313a;--acc:#60a5fa;--acr:#1e3a5f;--acr2:#60a5fa;--board:#20252d;--bic:#f87171;--tri:#60a5fa;--warn:#fbbf24;--dark:#9ca3af}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:1.2rem;margin:4px 0 12px;display:flex;align-items:center;gap:8px}
+h2{font-size:1rem;margin:0 0 10px}
+.chip{font-size:.75rem;padding:3px 10px;border-radius:99px;background:var(--line);margin-left:auto;white-space:nowrap}
+.chip.web{background:var(--acc);color:#fff}.chip.demo{background:var(--bic);color:#fff}.chip.cal,.chip.off{background:var(--warn);color:#000}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab;user-select:none}
+.big{font-size:2rem;font-weight:600;text-align:center;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.sub{color:var(--mut);text-align:center;font-size:.85rem;margin:4px 0}
+.mus{text-align:center;font-size:.9rem;min-height:1.3em;margin:6px 0 0;font-weight:500}
+input[type=range]{width:100%;margin:12px 0 4px;accent-color:var(--acc);height:28px}
+.ends{display:flex;justify-content:space-between;color:var(--mut);font-size:.8rem}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+button{padding:11px 6px;font-size:.92rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button:active{transform:scale(.97)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.demo{background:var(--bic);border-color:var(--bic);color:#fff}button.danger{color:var(--warn)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:.85rem}dt{color:var(--mut)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:600;padding:2px 0}
+.cal{display:grid;grid-template-columns:5.5em auto 1fr auto auto;gap:6px;align-items:center;margin-top:10px;font-size:.9rem}
+.cal input{width:100%;padding:9px 6px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);text-align:center}
+.cal button{padding:9px 10px}
+.note{color:var(--warn);font-size:.82rem}.err{color:var(--warn);font-size:.85rem}
+</style></head><body><main>
+<h1>Elbow arm <span id="mode" class="chip">&hellip;</span></h1>
+
+<div class="card">
+<svg id="svg" viewBox="10 0 200 232" aria-label="Arm position: drag the forearm to move the arm">
+ <rect x="55" y="8" width="80" height="207" rx="4" fill="var(--board)" stroke="var(--line)"/>
+ <rect x="25" y="215" width="150" height="9" rx="2" fill="var(--board)" stroke="var(--line)"/>
+ <path id="rng" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+ <!-- ghost: where the arm is heading -->
+ <g id="ghost" opacity=".25" style="display:none"><line x1="95" y1="110" x2="95" y2="196" stroke="var(--acr2)" stroke-width="12" stroke-linecap="round"/></g>
+ <!-- upper arm (humerus) -->
+ <line x1="95" y1="40" x2="95" y2="110" stroke="var(--acr2)" stroke-width="17" stroke-linecap="round"/>
+ <line x1="95" y1="40" x2="95" y2="110" stroke="var(--acr)" stroke-width="14" stroke-linecap="round"/>
+ <rect x="83.6" y="34" width="22.8" height="12.2" rx="1.5" fill="var(--dark)"/>
+ <!-- forearm (radius/ulna) + hand: drawn hanging straight, rotated by JS -->
+ <g id="fore">
+  <line x1="95" y1="110" x2="95" y2="164" stroke="var(--acr2)" stroke-width="14" stroke-linecap="round"/>
+  <line x1="95" y1="110" x2="95" y2="164" stroke="var(--acr)" stroke-width="11" stroke-linecap="round"/>
+  <rect x="86" y="158" width="18" height="38" rx="8" fill="var(--acr)" stroke="var(--acr2)" stroke-width="1.5"/>
+  <line id="eh" stroke="var(--dark)" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <g id="sh"><line id="shl" stroke="var(--dark)" stroke-width="4" stroke-linecap="round"/></g>
+ <!-- muscles (cords) -->
+ <line id="bic" stroke="var(--bic)" stroke-width="2.2" stroke-linecap="round"/>
+ <line id="tri" stroke="var(--tri)" stroke-width="2.2" stroke-linecap="round"/>
+ <circle cx="95" cy="40" r="4.5" fill="var(--dark)"/><circle cx="95" cy="110" r="4" fill="var(--dark)"/>
+ <text x="137" y="30" font-size="8" fill="var(--mut)">Shoulder (servo)</text>
+ <text x="40" y="113" font-size="8" fill="var(--mut)" text-anchor="end">Elbow</text>
+ <text id="tbic" font-size="8" font-weight="600" fill="var(--bic)">Biceps</text>
+ <text id="ttri" font-size="8" font-weight="600" fill="var(--tri)" text-anchor="end">Triceps</text>
+</svg>
+<p class="big" id="ang">&ndash;</p>
+<p class="mus" id="mus">&nbsp;</p>
+<p class="sub">Drag the forearm or the slider to move the real arm.</p>
+<input type="range" id="sl" min="0" max="1000" step="1" value="0" aria-label="Elbow angle">
+<div class="ends"><span>Straight</span><span>Bent</span></div>
+<div class="row"><button data-p="0">Straight</button><button data-p="0.5">Half</button><button data-p="1">Bent</button></div>
+<div class="row"><button id="demo" class="demo">Start biceps curls</button><button id="pot" class="pri">Back to knob</button></div>
+<p class="sub">Turning the knob always takes control back.</p>
+</div>
+
+<div class="card"><h2>Status</h2><dl>
+ <dt>Knob</dt><dd id="potv">&ndash;</dd>
+ <dt>Servo pulse</dt><dd id="pul">&ndash;</dd>
+ <dt>Calibration</dt><dd id="lim">&ndash;</dd>
+ <dt>Servo timing</dt><dd id="lag">&ndash;</dd>
+ <dt>WiFi signal</dt><dd id="rssi">&ndash;</dd>
+ <dt>Address</dt><dd id="ip">&ndash;</dd>
+ <dt>Uptime</dt><dd id="up">&ndash;</dd>
+ <dt>Free memory</dt><dd id="heap">&ndash;</dd>
+ <dt>Firmware</dt><dd id="ver">&ndash;</dd>
+</dl><p class="err" id="err"></p></div>
+
+<div class="card"><details id="calbox"><summary>Calibration</summary>
+<p class="sub" style="text-align:left">Set the servo pulse for the arm straight and fully bent. <b>Go</b> moves the real arm there so you can check it.</p>
+<div class="cal">
+ <span>Straight</span><button data-j="pmin" data-d="-10">&minus;10</button><input id="cpmin" type="number" min="500" max="2500"><button data-j="pmin" data-d="10">+10</button><button data-go="pmin">Go</button>
+ <span>Bent</span><button data-j="pmax" data-d="-10">&minus;10</button><input id="cpmax" type="number" min="500" max="2500"><button data-j="pmax" data-d="10">+10</button><button data-go="pmax">Go</button>
+ <span>Travel</span><span></span><input id="crange" type="number" min="20" max="180"><span>°</span><span></span>
+</div>
+<p class="note">Watch the arm while you adjust. Stop if the servo buzzes or strains: that end is past the arm's limit.</p>
+<div class="row"><button id="csave" class="pri">Save calibration</button><button id="ccancel">Cancel</button></div>
+<p class="err" id="cerr"></p>
+</details></div>
+
+<div class="card"><details><summary>Board</summary>
+<div class="row"><button id="reboot">Restart board</button><button id="wifi" class="danger">Change WiFi network</button></div>
+<p class="sub" style="text-align:left">Change WiFi: the board forgets this network and starts the <b>Servo-Setup</b> hotspot (password <b>servo-setup</b>) so you can pick a new one from your phone.</p>
+</details></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S={x:95,y:40},E={x:95,y:110},HR=16.8,HORN0=25;   // mm, from the design
+let st=null,busy=false,want=null,drag=false,dragUntil=0,lastPos=null,lastMove=0,moveDir=0,calInit=false;
+const rad=a=>a*Math.PI/180;
+function tip(p,a,s){return[p.x+s*HR*Math.sin(rad(a)),p.y+s*HR*Math.cos(rad(a))]}
+function setLine(id,a,b){const l=$(id);l.setAttribute('x1',a[0].toFixed(2));l.setAttribute('y1',a[1].toFixed(2));l.setAttribute('x2',b[0].toFixed(2));l.setAttribute('y2',b[1].toFixed(2))}
+// horns drawn relative to the hanging-straight pose, then rotated with the arm
+setLine('eh',tip(E,HORN0,-1),tip(E,HORN0,1));setLine('shl',tip(S,HORN0,-1),tip(S,HORN0,1));
+function drawRange(r){const p=a=>[E.x+30*Math.sin(rad(a)),E.y+30*Math.cos(rad(a))],a=p(0),b=p(r);
+ $('rng').setAttribute('d',`M${a[0]} ${a[1]}A30 30 0 ${r>180?1:0} 0 ${b[0].toFixed(1)} ${b[1].toFixed(1)}`)}
+function drawArm(th,ghost){
+ $('fore').setAttribute('transform',`rotate(${-th} ${E.x} ${E.y})`);
+ $('sh').setAttribute('transform',`rotate(${-th} ${S.x} ${S.y})`);
+ const a=HORN0+th;setLine('bic',tip(S,a,1),tip(E,a,1));setLine('tri',tip(S,a,-1),tip(E,a,-1));
+ const b=tip(S,a,1),c=tip(E,a,1),d=tip(S,a,-1),e=tip(E,a,-1);
+ $('tbic').setAttribute('x',((b[0]+c[0])/2+6).toFixed(1));$('tbic').setAttribute('y',((b[1]+c[1])/2).toFixed(1));
+ $('ttri').setAttribute('x',((d[0]+e[0])/2-6).toFixed(1));$('ttri').setAttribute('y',((d[1]+e[1])/2).toFixed(1));
+ const g=$('ghost');if(ghost==null||Math.abs(ghost-th)<1){g.style.display='none'}else{g.style.display='';g.setAttribute('transform',`rotate(${-ghost} ${E.x} ${E.y})`)}}
+function muscles(pos){const now=Date.now();
+ if(lastPos!=null&&Math.abs(pos-lastPos)>0.003){moveDir=pos>lastPos?1:-1;lastMove=now}
+ lastPos=pos;if(now-lastMove>500)moveDir=0;
+ const m=$('mus'),bw=moveDir>0?3.6:2.2,tw=moveDir<0?3.6:2.2;$('bic').setAttribute('stroke-width',bw);$('tri').setAttribute('stroke-width',tw);
+ if(moveDir>0){m.style.color='var(--bic)';m.textContent='Biceps pulls → elbow bends (flexion)'}
+ else if(moveDir<0){m.style.color='var(--tri)';m.textContent='Triceps pulls → elbow straightens (extension)'}
+ else{m.style.color='var(--mut)';m.textContent=st&&st.mode==='demo'?'Resting between curls':'Holding still'}}
+function render(s){st=s;const R=s.range;drawRange(R);
+ const dragging=drag||Date.now()<dragUntil,tgt=dragging&&want!=null?want:s.target;
+ drawArm(s.pos*R,(s.mode==='web'||dragging)?tgt*R:null);muscles(s.pos);
+ $('ang').textContent='≈ '+Math.round(s.pos*R)+'° bent';
+ if(!dragging)$('sl').value=Math.round((s.mode==='web'?s.target:s.pos)*1000);
+ const m=$('mode'),names={pot:'Knob control',web:'Web control',demo:'Biceps curls',cal:'Calibrating'};
+ m.textContent=names[s.mode]||s.mode;m.className='chip '+s.mode;
+ $('demo').textContent=s.mode==='demo'?'Stop curls':'Start biceps curls';
+ $('potv').textContent=Math.round(Math.min(Math.max((s.pot-10)/1010,0),1)*100)+'% ('+s.pot+')';
+ $('pul').textContent=s.pulse+' µs';$('lim').textContent=`${s.pmin}–${s.pmax} µs · ${s.range}°`;
+ $('lag').textContent=s.lag<=30?'smooth ('+s.lag+' ms)':'delayed ('+s.lag+' ms)';
+ $('rssi').textContent=s.rssi==null?'–':s.rssi+' dBm'+(s.rssi>-60?' (good)':s.rssi>-75?' (ok)':' (weak)');
+ $('ip').textContent=s.ip;const u=s.up;$('up').textContent=Math.floor(u/3600)+'h '+Math.floor(u%3600/60)+'m';
+ $('heap').textContent=(s.heap/1024).toFixed(1)+' KB';$('ver').textContent=s.ver;
+ $('err').textContent=s.err?'App error: '+s.err:'';
+ if(!calInit){calInit=true;$('cpmin').value=s.pmin;$('cpmax').value=s.pmax;$('crange').value=s.range}}
+async function api(p,post){const r=await fetch(p,{cache:'no-store',method:post?'POST':'GET'});const j=await r.json();if(!r.ok)throw j.err||r.status;return j}
+function offline(){const m=$('mode');m.textContent='Offline';m.className='chip off'}
+async function send(){if(busy||want==null)return;busy=true;const v=want;want=null;
+ try{render(await api('/api/set?pos='+v.toFixed(3)))}catch(e){offline()}busy=false;if(want!=null)send()}
+function setPos(v){want=Math.min(Math.max(v,0),1);dragUntil=Date.now()+600;if(st)render(st);send()}
+// drag the forearm
+const svg=$('svg');
+function svgPt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function fromPointer(ev){if(!st)return;const p=svgPt(ev);let th=Math.atan2(p.x-E.x,p.y-E.y)*180/Math.PI;
+ if(th<-90)th+=360;else if(th<0)th=0;setPos(Math.min(th,st.range)/st.range)}
+svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';fromPointer(e)});
+svg.addEventListener('pointermove',e=>{if(drag)fromPointer(e)});
+['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,()=>{drag=false;svg.style.cursor='grab';dragUntil=Date.now()+600}));
+$('sl').addEventListener('input',e=>setPos(e.target.value/1000));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setPos(+b.dataset.p));
+$('demo').onclick=async()=>{try{render(await api('/api/mode?m='+(st&&st.mode==='demo'?'stop':'demo')))}catch(e){offline()}};
+$('pot').onclick=async()=>{try{render(await api('/api/mode?m=pot'))}catch(e){offline()}};
+// calibration
+async function jog(k){const v=+$('c'+k).value;try{render(await api('/api/jog?us='+v));$('cerr').textContent=''}catch(e){$('cerr').textContent=e}}
+document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const i=$('c'+b.dataset.j);i.value=Math.min(2500,Math.max(500,+i.value+ +b.dataset.d));jog(b.dataset.j)});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>jog(b.dataset.go));
+$('csave').onclick=async()=>{try{render(await api(`/api/cal?pmin=${+$('cpmin').value}&pmax=${+$('cpmax').value}&range=${+$('crange').value}`));$('cerr').textContent='Saved.'}catch(e){$('cerr').textContent='Not saved: '+e}};
+$('ccancel').onclick=async()=>{if(st){$('cpmin').value=st.pmin;$('cpmax').value=st.pmax;$('crange').value=st.range}try{render(await api('/api/mode?m=pot'))}catch(e){}$('cerr').textContent=''};
+$('reboot').onclick=async()=>{if(confirm('Restart the board? The arm stops for about 10 seconds.')){try{await api('/api/reboot',1)}catch(e){}offline()}};
+$('wifi').onclick=async()=>{if(confirm('Forget this WiFi network and start the setup hotspot? You will need to set WiFi up again from your phone.')){try{await api('/api/wifi-setup',1)}catch(e){}offline()}};
+async function poll(){if(!document.hidden&&!busy){try{render(await api('/api/state'))}catch(e){offline()}}setTimeout(poll,drag?250:400)}
+poll();
+</script></body></html>

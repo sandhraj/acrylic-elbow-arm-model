@@ -42,6 +42,7 @@ The ESP8266 reads a knob and moves the arm to match. A button starts slow "bicep
 | [`cad/`](cad) | Laser cut files (`.dxf`, `.svg`), 1:1 mm, all parts nested on 171 × 285 mm |
 | [`drawings/`](drawings) | Engineering drawings DWG-01 to DWG-04 (PNG + one PDF) and the exploded assembly diagram |
 | [`firmware/`](firmware/elbow_arm_esp8266) | ESP8266 sketch: knob control, demo mode, phone control over Wi-Fi |
+| [`firmware/elbow_arm_wifi/`](firmware/elbow_arm_wifi) | MicroPython alternative: joins your home Wi-Fi, admin page where you drag the arm on screen, updates over Wi-Fi |
 | [`docs/BUILD_GUIDE.md`](docs/BUILD_GUIDE.md) | Full guide: parts list, assembly, wiring, calibration, tips, troubleshooting |
 | [`generator/`](generator) | Python scripts that generate every part, the nesting, the drawings and the diagrams from parameters |
 | [`images/`](images) | Illustrations (muscles, lever, parallelogram, build steps), motion preview and cut layout |
