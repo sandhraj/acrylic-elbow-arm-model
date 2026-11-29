@@ -326,6 +326,52 @@ for i, t_ in enumerate(["Servo: signal → D5 (GPIO14), + → VIN (5 V), − →
     w.text(5, 152 - i * 7, ("• " if not t_.startswith("    ") else "  ") + t_.strip(), fontsize=8)
 figs.append(("DWG-04_wiring", fig))
 
+# ================================================================ DWG-05 Wiring, Wi-Fi admin version
+fig, ax = sheet("Wiring diagram (Wi-Fi admin version)", "DWG-05", scale="NTS",
+                note="For firmware/elbow_arm_wifi. The servo has its own 5 V supply; join all the grounds. The knob must use 3V3. Don't feed 5 V into VV/VIN while USB is plugged in.")
+w = sub(fig, [0.04, 0.12, 0.92, 0.84], (0, 280), (0, 170))
+box_(100, 40, 60, 100, "ESP8266 board", "#e8f1f8")
+pins = {"GND": 120, "D2": 95, "3V3": 80, "A0": 70, "GND ": 60}
+for n, y in pins.items():
+    w.plot([160, 166], [y, y], color=LINE, lw=1); w.text(157, y, n.strip(), ha="right", va="center", fontsize=8.5, family="DejaVu Sans Mono")
+w.text(130, 53, "FLASH button: Wi-Fi setup", ha="center", fontsize=6.8)
+w.text(130, 47, "Blue LED (GPIO2): status", ha="center", fontsize=6.8)
+w.text(130, 32, "USB: first install only", ha="center", fontsize=8)
+box_(215, 145, 45, 18, "External 5 V supply", "#fdeaea")
+box_(215, 105, 45, 30, "Servo", "#f2f2f2")
+box_(215, 55, 45, 30, "10 kΩ pot (knob)", "#f7f2e6")
+YEL = "#d4ac0d"
+# supply + -> servo red; supply - -> ground net
+wire([(215, 150), (200, 150), (200, 128), (215, 128)], RED); w.text(217, 150, "+5 V", va="center", fontsize=7.5)
+w.text(217, 128, "red  +5 V", va="center", fontsize=7.5)
+wire([(215, 158), (190, 158), (190, 120)], BRN); w.text(217, 158, "−  GND", va="center", fontsize=7.5)
+wire([(166, 120), (215, 120)], BRN); w.plot(190, 120, "o", color=LINE, ms=3); w.text(217, 120, "brown  GND", va="center", fontsize=7.5)
+# 470 uF across the supply
+w.plot([190, 193.5], [140, 140], color=LINE, lw=1); w.plot([196.5, 200], [140, 140], color=LINE, lw=1)
+w.plot([193.5, 193.5], [136, 144], color=LINE, lw=1.6); w.plot([196.5, 196.5], [136, 144], color=LINE, lw=1.6)
+w.plot(190, 140, "o", color=LINE, ms=3); w.plot(200, 140, "o", color=LINE, ms=3)
+w.text(195, 146.5, "470 µF", ha="center", fontsize=6.8); w.text(203, 137, "+", fontsize=7)
+# signal via 220 ohm
+wire([(166, 95), (180, 95), (180, 112), (184, 112)], YEL); wire([(196, 112), (215, 112)], YEL)
+w.add_patch(Rectangle((184, 110.3), 12, 3.4, fc="white", ec=LINE, lw=1, zorder=4))
+w.text(190, 106.5, "220 Ω", ha="center", fontsize=6.8); w.text(217, 112, "yellow  signal", va="center", fontsize=7.5)
+# knob
+wire([(166, 80), (204, 80), (204, 78), (215, 78)], PNK, 1.2); w.text(217, 78, "outer leg  3V3", va="center", fontsize=7.5)
+wire([(166, 70), (215, 70)], BLU, 1.2); w.text(217, 70, "middle (wiper)  A0", va="center", fontsize=7.5)
+wire([(166, 60), (204, 60), (204, 62), (215, 62)], BRN, 1.2); w.text(217, 62, "outer leg  GND", va="center", fontsize=7.5)
+w.text(5, 160, "Pin summary", fontsize=9, fontweight="bold")
+for i, t_ in enumerate(["Servo signal → D2 (GPIO4) via 220 Ω",
+                        "Servo + → external 5 V (not VIN)",
+                        "Servo −, supply − and board GND joined",
+                        "470 µF across the supply, + to +5 V",
+                        "Pot: wiper → A0; outer legs → 3V3, GND",
+                        "No demo button: use the admin page",
+                        "Dots = connections",
+                        "Firmware: firmware/elbow_arm_wifi",
+                        "Wi-Fi setup: Servo-Setup-XXXX hotspot"]):
+    w.text(5, 152 - i * 7, "• " + t_, fontsize=7.8)
+figs.append(("DWG-05_wiring_wifi", fig))
+
 with PdfPages("out/engineering_drawings.pdf") as pdf:
     for name, f in figs:
         f.savefig(f"out/{name}.png", dpi=150); pdf.savefig(f)
