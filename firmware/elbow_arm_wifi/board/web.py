@@ -243,23 +243,6 @@ async def _main():
         await asyncio.sleep(3600)
 
 
-def _setup_button():
-    """Hold the FLASH button during the 3 s fast blink after power-up to
-    open WiFi setup. (Don't hold it while plugging in: that enters bootloader.)"""
-    led = Pin(2, Pin.OUT)
-    btn = Pin(0, Pin.IN, Pin.PULL_UP)
-    pressed = False
-    for i in range(30):
-        led.value(i % 2)
-        app.tick()
-        if btn.value() == 0:
-            pressed = True
-            break
-        time.sleep_ms(100)
-    led.value(1)   # LED off (active low)
-    return pressed
-
-
 def run():
     app.tick()
     asked = False
@@ -268,17 +251,18 @@ def run():
         asked = True
     except OSError:
         pass
-    if _setup_button():
-        print('setup button pressed')
-        asked = True
     if asked:
         # back to the saved networks after 5 idle minutes, if there are any
         wifimgr.portal(app.tick, timeout=300 if wifimgr.load() else None)
+    # Blinks fast (see wifimgr.connect) the whole time it isn't connected yet;
+    # FLASH skips the wait early. No saved WiFi, or none reachable -> the
+    # hotspot opens on its own either way (retrying every 5 min if there are
+    # saved networks), no button press required.
     ip = wifimgr.connect(20, app.tick)
     if not ip:
-        # No saved WiFi -> wait in setup forever. Saved but unreachable -> retry every 5 min.
         wifimgr.portal(app.tick, timeout=300 if wifimgr.load() else None)
     print('READY http://%s/ ver=%s' % (ip, VER))
+    Pin(2, Pin.OUT).value(0)   # solid on (active low): running normally
     gc.collect()
     gc.threshold(gc.mem_free() // 4 + gc.mem_alloc())   # smaller, quicker automatic collections
     asyncio.run(_main())

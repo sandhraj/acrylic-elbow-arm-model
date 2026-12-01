@@ -73,7 +73,10 @@ def current():
 
 
 def connect(timeout=15, tick=None):
-    """Join the strongest saved network in range. Returns IP string or None."""
+    """Join the strongest saved network in range. Returns IP string or None.
+    Blinks the blue LED fast the whole time it isn't connected yet. Pressing
+    FLASH gives up early (same effect as letting it time out) so you don't
+    have to wait out the full attempt if you already know it won't connect."""
     nets = load()
     if not nets:
         return None
@@ -84,6 +87,9 @@ def connect(timeout=15, tick=None):
         network.hostname('elbowarm')
     except Exception:
         pass
+    led = machine.Pin(2, machine.Pin.OUT)
+    btn = machine.Pin(0, machine.Pin.IN, machine.Pin.PULL_UP)
+    blink = 0
     seen = {}
     try:
         for n in sta.scan():
@@ -103,6 +109,12 @@ def connect(timeout=15, tick=None):
         sta.connect(n['ssid'], n['pw'])
         t = time.ticks_ms()
         while not sta.isconnected() and time.ticks_diff(time.ticks_ms(), t) < timeout * 1000:
+            if btn.value() == 0:                # FLASH: stop waiting, go straight to setup
+                sta.disconnect()
+                return None
+            blink += 1
+            if blink % 5 == 0:                  # fast blink (~5 Hz): toggle every 100 ms
+                led.value(not led.value())
             if tick:
                 tick()
             time.sleep_ms(20)

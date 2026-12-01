@@ -63,14 +63,14 @@ Your phone shows a sign-in page where you pick your network and type its passwor
 
 `wifi.json` on the board keeps the newest network in its old top-level `ssid`/`pw` fields as well as the `nets` list, so the permanent `recovery.py` can still connect.
 
-To open setup by hand, power the board on and **hold FLASH while the blue LED blinks fast** (the first 3 seconds). Don't hold FLASH while plugging the board in: that enters the chip's bootloader instead.
+The board blinks fast the whole time it's trying to connect (not just a fixed window): power it on and, any time while it's still blinking fast, press **FLASH** to skip straight to the setup hotspot instead of waiting out the attempt. If you don't press anything, it still gets there on its own once the attempt times out (up to ~20 s per saved network) &mdash; the knob keeps working throughout. Don't hold FLASH while plugging the board in: that enters the chip's bootloader instead.
 
 | LED | Meaning |
 |---|---|
-| Fast blink for 3 s after power-up | Press FLASH now to open WiFi setup |
+| Fast blink | Trying to connect &mdash; press FLASH to skip ahead to WiFi setup |
 | Slow blink | WiFi setup hotspot is running |
-| Fast blink continuously | Recovery mode (the app failed to start) |
-| Off | Running normally |
+| Fast blink that never stops (well past ~30 s, knob control included) | Recovery mode (the app failed to start) |
+| Solid on | Running normally |
 
 ## Updating over WiFi
 
