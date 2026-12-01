@@ -9,27 +9,33 @@ This build is wired as in [DWG-06](../../drawings/DWG-06_wiring_wifi.png), which
 | From | To | Notes |
 |---|---|---|
 | Servo signal (yellow) | **D2 (GPIO4)** through a **220 Ω** resistor | The resistor protects the pin; the servo still sees 3.3 V pulses |
-| Servo + (red) | **External 5 V supply** | Not the board's VIN/VV |
+| Servo + (red) | **External 5 V supply** | |
+| Board VV | **Same external 5 V supply** | The board shares the motor's supply rather than USB; the 470 µF cap also covers the board against brownout on this rail |
 | Servo − (brown) | Supply GND **and** board GND | The shared ground is required |
-| 470 µF capacitor | Across the servo's 5 V and GND, close to the servo | + leg to 5 V |
+| 470 µF capacitor | Across the supply's 5 V and GND, close to the servo | + leg to 5 V |
 | Knob (10 kΩ pot) outer legs | 3V3 and GND | Knob fully down = arm straight |
 | Knob wiper (middle) | A0 | This board has the A0 divider, so 0–3.3 V reads about 7–1024 |
 | Blue LED | GPIO2 (on the board) | Status light, see below |
 | FLASH button | GPIO0 (on the board) | Opens WiFi setup, see below |
 
 - **No demo button is wired.** The biceps-curl demo is started from the admin page.
-- **USB:** don't feed the external 5 V into the board's VV pin while USB is plugged in. That would push 5 V back into the computer.
+- **Board power:** the ESP8266 is powered from the same external 5 V supply as the servo (not a USB power bank as in earlier revisions of this doc/drawing) — see the note on brownout caps above. USB is only used for serial/flashing; don't power the board from USB and the external supply's VV path at the same time.
 - **Board:** this ESP8266 board has an onboard FT232R USB chip (likely a clone), and it is only reliable at **115200 baud**. Use that for any USB work.
 
 ## Calibration
 
 | Setting (`config.json`) | Value | Meaning |
 |---|---|---|
-| `pmin` | 759 µs | Arm straight (knob fully down) |
-| `pmax` | 2092 µs | Arm fully bent (knob fully up) |
-| `range` | 126° | Elbow travel between them, used for the on-screen drawing |
+| `pmin` | 1681 µs | Max practical extension (knob fully down) |
+| `pmax` | 2403 µs | Arm fully bent (knob fully up) |
+| `range` | 68° | Elbow travel between them, used for the on-screen drawing |
 
-These limits were set by hand on the real arm. They agree with the Arduino sketch's `REST_DEG` = 25 and 130° of travel, which put straight at about 764 µs and bent at about 2136 µs. You can change them from the **Calibration** section of the admin page: **Go** moves the real arm to the value so you can check it, and **Save calibration** writes it to `config.json` on the board. The board never sends pulses outside 500–2500 µs.
+These limits were set by hand on the real arm, and both ends are hard mechanical limits rather than preferences:
+
+- **`pmin` (extension):** past this point the cord rides up over the elbow pivot screw instead of staying on its intended path, so 1681 µs is the most the arm can practically straighten, not just a calibration choice. Don't lower it without addressing that first.
+- **`pmax` (bend):** the elbow pivot currently has some rotational play (a single-bolt joint with no second constraint), which lets the forearm twist sideways under cord tension rather than staying in-plane — worse at higher bend angles and audible as a gear "slip"/buzz even with the servo unloaded on a bench. 2403 µs was chosen to stay short of where this reliably showed up on camera; pushing `pmax` further increases the chance of it recurring until the pivot gets a proper second constraint point (e.g. a locked nut/washer or a wider bearing surface).
+
+You can change these from the **Calibration** section of the admin page: **Go** moves the real arm to the value so you can check it, and **Save calibration** writes it to `config.json` on the board. The board never sends pulses outside 500–2500 µs (`HARD_MIN`/`HARD_MAX` in `app.py`), which is a firmware-enforced ceiling independent of calibration.
 
 ## Using it
 
