@@ -105,13 +105,14 @@ details summary{cursor:pointer;font-weight:600;padding:2px 0}
 <script>
 const $=id=>document.getElementById(id);
 const S={x:95,y:40},E={x:95,y:110},HR=16.8,HORN0=25;   // mm, from the design
+const BASE=50;   // deg: visual-only offset so the drawing's rest pose matches how this build is actually mounted (not used in the angle readout)
 let st=null,busy=false,want=null,drag=false,dragUntil=0,lastPos=null,lastMove=0,moveDir=0,calInit=false;
 const rad=a=>a*Math.PI/180;
 function tip(p,a,s){return[p.x+s*HR*Math.sin(rad(a)),p.y+s*HR*Math.cos(rad(a))]}
 function setLine(id,a,b){const l=$(id);l.setAttribute('x1',a[0].toFixed(2));l.setAttribute('y1',a[1].toFixed(2));l.setAttribute('x2',b[0].toFixed(2));l.setAttribute('y2',b[1].toFixed(2))}
 // horns drawn relative to the hanging-straight pose, then rotated with the arm
 setLine('eh',tip(E,HORN0,-1),tip(E,HORN0,1));setLine('shl',tip(S,HORN0,-1),tip(S,HORN0,1));
-function drawRange(r){const p=a=>[E.x+30*Math.sin(rad(a)),E.y+30*Math.cos(rad(a))],a=p(0),b=p(r);
+function drawRange(r){const p=a=>[E.x+30*Math.sin(rad(a+BASE)),E.y+30*Math.cos(rad(a+BASE))],a=p(0),b=p(r);
  $('rng').setAttribute('d',`M${a[0]} ${a[1]}A30 30 0 ${r>180?1:0} 0 ${b[0].toFixed(1)} ${b[1].toFixed(1)}`)}
 function drawArm(th,ghost){
  $('fore').setAttribute('transform',`rotate(${-th} ${E.x} ${E.y})`);
@@ -130,7 +131,7 @@ function muscles(pos){const now=Date.now();
  else{m.style.color='var(--mut)';m.textContent=st&&st.mode==='demo'?'Resting between curls':'Holding still'}}
 function render(s){st=s;const R=s.range;drawRange(R);
  const dragging=drag||Date.now()<dragUntil,tgt=dragging&&want!=null?want:s.target;
- drawArm(s.pos*R,(s.mode==='web'||dragging)?tgt*R:null);muscles(s.pos);
+ drawArm(s.pos*R+BASE,(s.mode==='web'||dragging)?tgt*R+BASE:null);muscles(s.pos);
  $('ang').textContent='≈ '+Math.round(s.pos*R)+'° bent';
  if(!dragging)$('sl').value=Math.round((s.mode==='web'?s.target:s.pos)*1000);
  const m=$('mode'),names={pot:'Knob control',web:'Web control',demo:'Biceps curls',cal:'Calibrating'};
@@ -153,7 +154,7 @@ function setPos(v){want=Math.min(Math.max(v,0),1);dragUntil=Date.now()+600;if(st
 const svg=$('svg');
 function svgPt(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 function fromPointer(ev){if(!st)return;const p=svgPt(ev);let th=Math.atan2(p.x-E.x,p.y-E.y)*180/Math.PI;
- if(th<-90)th+=360;else if(th<0)th=0;setPos(Math.min(th,st.range)/st.range)}
+ if(th<-90)th+=360;th-=BASE;if(th<0)th=0;setPos(Math.min(th,st.range)/st.range)}
 svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';fromPointer(e)});
 svg.addEventListener('pointermove',e=>{if(drag)fromPointer(e)});
 ['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,()=>{drag=false;svg.style.cursor='grab';dragUntil=Date.now()+600}));
